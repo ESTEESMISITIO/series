@@ -682,7 +682,7 @@
   .cal-legend{display:flex;gap:14px;flex-wrap:wrap;justify-content:center;margin:14px 0 18px;}
   .cal-legend-item{display:flex;align-items:center;gap:6px;font-family:'JetBrains Mono',monospace;font-size:11px;color:var(--muted);}
   .cal-legend-dot{width:9px;height:9px;border-radius:50%;flex-shrink:0;}
-  .cal-upcoming-grid{display:grid;grid-template-columns:repeat(auto-fill, minmax(240px, 1fr));gap:14px;margin-bottom:8px;}
+  .cal-upcoming-grid{display:grid;grid-template-columns:repeat(2, 1fr);gap:14px;margin-bottom:8px;}
   .cal-featured-card{
     position:relative;border-radius:16px;overflow:hidden;aspect-ratio:16/9;
     background:var(--bg-soft);cursor:pointer;margin-bottom:14px;
@@ -729,20 +729,27 @@
   /* ---- Discover tab ---- */
   .discover-toolbar{display:flex;justify-content:space-between;align-items:center;margin-bottom:16px;gap:10px;}
   .discover-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(120px,1fr));gap:14px;}
-  .saved-row{display:flex;gap:12px;overflow-x:auto;padding-bottom:6px;margin-bottom:22px;}
-  .saved-card{flex:0 0 88px;cursor:pointer;}
-  .saved-poster-wrap{position:relative;width:88px;height:132px;border-radius:9px;overflow:hidden;background:var(--bg-soft);}
-  .saved-poster-wrap img{width:100%;height:100%;object-fit:cover;display:block;}
-  .saved-remove{
-    position:absolute;top:4px;right:4px;width:20px;height:20px;border-radius:50%;
-    background:#00000088;color:#fff;border:none;display:flex;align-items:center;justify-content:center;
+  .saved-list{margin-bottom:10px;}
+  .saved-list-item{
+    display:flex;align-items:center;gap:12px;
+    background:var(--card);border:1px solid var(--line);border-radius:12px;
+    padding:10px 12px;margin-bottom:8px;cursor:pointer;
   }
-  .saved-remove svg{width:11px;height:11px;stroke:currentColor;fill:none;stroke-width:3;stroke-linecap:round;}
-  .saved-card-title{font-size:11px;font-weight:600;margin:6px 0 0;line-height:1.25;}
-  .saved-add-card{
-    flex:0 0 88px;height:132px;border-radius:9px;border:1.5px dashed var(--line);
-    display:flex;align-items:center;justify-content:center;color:var(--muted);font-size:26px;
-    background:transparent;cursor:pointer;font-family:inherit;
+  .saved-list-poster{width:48px;height:68px;border-radius:7px;overflow:hidden;background:var(--bg-soft);flex-shrink:0;}
+  .saved-list-poster img{width:100%;height:100%;object-fit:cover;display:block;}
+  .saved-list-info{flex:1;min-width:0;}
+  .saved-list-title{font-family:'Bricolage Grotesque',serif;font-weight:700;font-size:14px;margin:0;}
+  .saved-list-meta{font-size:11.5px;color:var(--muted);margin:3px 0 0;}
+  .saved-list-remove{
+    width:30px;height:30px;border-radius:50%;flex-shrink:0;
+    background:none;border:1.5px solid var(--line);color:var(--muted);
+    display:flex;align-items:center;justify-content:center;
+  }
+  .saved-list-remove svg{width:13px;height:13px;stroke:currentColor;fill:none;stroke-width:2.4;stroke-linecap:round;}
+  .saved-add-full{
+    width:100%;padding:13px;border-radius:12px;border:1.5px dashed var(--line);
+    background:transparent;color:var(--muted);font-family:'JetBrains Mono',monospace;font-size:13px;font-weight:600;
+    display:flex;align-items:center;justify-content:center;gap:7px;cursor:pointer;
   }
   .quick-save-btn{
     position:absolute;top:6px;right:6px;width:22px;height:22px;border-radius:50%;
@@ -1109,8 +1116,14 @@ create policy "update own" on public.bitacora for update using (auth.uid() = use
     <div id="savedForLaterContainer"></div>
 
     <div class="discover-toolbar">
-      <span class="sub">Recomendaciones basadas en lo que ya viste</span>
+      <span class="sub" id="discoverSubtitle">Recomendaciones basadas en lo que ya viste</span>
       <button class="btn btn-ghost btn-sm" id="refreshDiscoverBtn"><svg class="inline-icon" viewBox="0 0 24 24"><polyline points="23 4 23 10 17 10"/><polyline points="1 20 1 14 7 14"/><path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10"/><path d="M20.49 15a9 9 0 0 1-14.85 3.36L1 14"/></svg>Actualizar</button>
+    </div>
+    <div class="category-tabs" style="margin-bottom:16px;">
+      <button class="category-tab active" data-cat="foryou" onclick="setDiscoverTab('foryou')"><span class="dot"></span>Para ti</button>
+      <button class="category-tab" data-cat="popular" onclick="setDiscoverTab('popular')"><span class="dot"></span>Populares</button>
+      <button class="category-tab" data-cat="new" onclick="setDiscoverTab('new')"><span class="dot"></span>Nuevas</button>
+      <button class="category-tab" data-cat="docs" onclick="setDiscoverTab('docs')"><span class="dot"></span>Documentales</button>
     </div>
     <div class="discover-grid" id="discoverContainer"></div>
   </section>
@@ -2906,30 +2919,83 @@ document.getElementById('refreshCalBtn').addEventListener('click', async () => {
 });
 
 // ---------------- Descubrir ----------------
+let discoverTab = 'foryou';
+const discoverCacheByTab = {}; // se guarda una caché por pestaña, así cambiar de una a otra no vuelve a pedir todo de nuevo
+
+async function tmdbDiscoverNew(){
+  if(!apiKey) return { error: 'no-key' };
+  const maxDate = new Date().toISOString().slice(0,10);
+  const { url, opts } = tmdbAuthed(`${TMDB_BASE}/discover/tv?language=es-ES&sort_by=first_air_date.desc&air_date.lte=${maxDate}&vote_count.gte=15`);
+  const res = await fetch(url, opts);
+  if(!res.ok) return { error: res.status === 401 ? 'bad-key' : 'http-' + res.status };
+  const data = await res.json();
+  return { results: data.results || [] };
+}
+async function tmdbDiscoverDocumentaries(){
+  if(!apiKey) return { error: 'no-key' };
+  const { url, opts } = tmdbAuthed(`${TMDB_BASE}/discover/tv?language=es-ES&with_genres=99&sort_by=popularity.desc`);
+  const res = await fetch(url, opts);
+  if(!res.ok) return { error: res.status === 401 ? 'bad-key' : 'http-' + res.status };
+  const data = await res.json();
+  return { results: data.results || [] };
+}
+
+function setDiscoverTab(tab){
+  discoverTab = tab;
+  document.querySelectorAll('#tab-discover .category-tabs .category-tab').forEach(btn => {
+    btn.classList.toggle('active', btn.dataset.cat === tab);
+  });
+  loadDiscover();
+}
+
 async function loadDiscover(){
   const container = document.getElementById('discoverContainer');
   if(!apiKey){ container.innerHTML = `<div class="empty" style="grid-column:1/-1"><strong>Falta tu API key</strong>Pegala en el ícono de perfil para ver recomendaciones.</div>`; return; }
-  container.innerHTML = `<div class="empty" style="grid-column:1/-1">Buscando recomendaciones para ti...</div>`;
 
-  const personal = await loadPersonalizedRecommendations();
-  const subtitleEl = document.querySelector('#tab-discover .discover-toolbar .sub');
+  if(discoverCacheByTab[discoverTab]){
+    discoverCache = discoverCacheByTab[discoverTab];
+    renderDiscover();
+    return;
+  }
 
-  if(personal.noSeeds){
-    // todavía no completó ninguna serie: no hay de dónde sacar gustos, mostramos tendencias generales
-    if(subtitleEl) subtitleEl.textContent = 'Todavía no tienes series completadas — mientras tanto, esto es tendencia';
+  container.innerHTML = `<div class="empty" style="grid-column:1/-1">Buscando...</div>`;
+  const subtitleEl = document.getElementById('discoverSubtitle');
+
+  if(discoverTab === 'foryou'){
+    const personal = await loadPersonalizedRecommendations();
+    if(personal.noSeeds){
+      if(subtitleEl) subtitleEl.textContent = 'Todavía no tienes series completadas — mientras tanto, esto es tendencia';
+      const res = await tmdbGetTrending();
+      if(res.error){ container.innerHTML = `<div class="empty" style="grid-column:1/-1"><strong>No se pudo cargar</strong>${escapeHtml(res.error)}</div>`; return; }
+      discoverCache = res.results;
+    } else {
+      if(subtitleEl) subtitleEl.textContent = 'Recomendaciones basadas en lo que ya viste';
+      discoverCache = personal.results;
+    }
+  } else if(discoverTab === 'popular'){
+    if(subtitleEl) subtitleEl.textContent = 'Tendencia esta semana en TMDB';
     const res = await tmdbGetTrending();
     if(res.error){ container.innerHTML = `<div class="empty" style="grid-column:1/-1"><strong>No se pudo cargar</strong>${escapeHtml(res.error)}</div>`; return; }
     discoverCache = res.results;
-  } else {
-    if(subtitleEl) subtitleEl.textContent = 'Recomendaciones basadas en lo que ya viste';
-    discoverCache = personal.results;
+  } else if(discoverTab === 'new'){
+    if(subtitleEl) subtitleEl.textContent = 'Series recién estrenadas';
+    const res = await tmdbDiscoverNew();
+    if(res.error){ container.innerHTML = `<div class="empty" style="grid-column:1/-1"><strong>No se pudo cargar</strong>${escapeHtml(res.error)}</div>`; return; }
+    discoverCache = res.results;
+  } else if(discoverTab === 'docs'){
+    if(subtitleEl) subtitleEl.textContent = 'Documentales populares';
+    const res = await tmdbDiscoverDocumentaries();
+    if(res.error){ container.innerHTML = `<div class="empty" style="grid-column:1/-1"><strong>No se pudo cargar</strong>${escapeHtml(res.error)}</div>`; return; }
+    discoverCache = res.results;
   }
+
+  discoverCacheByTab[discoverTab] = discoverCache;
   renderDiscover();
 }
 function renderDiscover(){
   const container = document.getElementById('discoverContainer');
   if(!discoverCache || discoverCache.length === 0){
-    container.innerHTML = `<div class="empty" style="grid-column:1/-1">Completa alguna serie más y vamos a poder recomendarte mejor.</div>`;
+    container.innerHTML = `<div class="empty" style="grid-column:1/-1">Sin resultados por ahora.</div>`;
     return;
   }
   container.innerHTML = discoverCache.slice(0, 30).map(show => {
@@ -2961,18 +3027,19 @@ async function quickSaveForLater(tmdbId, btnEl){
 function renderSavedForLater(){
   const box = document.getElementById('savedForLaterContainer');
   document.getElementById('savedForLaterTitle').textContent = `Para ver después${savedForLater.length ? ` (${savedForLater.length})` : ''}`;
-  const cards = savedForLater.map(item => `
-    <div class="saved-card" onclick="openSeriesPreview(${item.tmdbId})">
-      <div class="saved-poster-wrap">
-        ${item.poster ? `<img src="${item.poster}" alt="">` : ''}
-        <button class="saved-remove" onclick="event.stopPropagation(); removeFromSavedForLater(${item.tmdbId})" title="Quitar"><svg viewBox="0 0 24 24"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></button>
+  const rows = savedForLater.map(item => `
+    <div class="saved-list-item" onclick="openSeriesPreview(${item.tmdbId})">
+      <div class="saved-list-poster">${item.poster ? `<img src="${item.poster}" alt="">` : ''}</div>
+      <div class="saved-list-info">
+        <p class="saved-list-title">${escapeHtml(item.title)}</p>
+        <p class="saved-list-meta">${escapeHtml(item.year || 'Serie')}</p>
       </div>
-      <p class="saved-card-title">${escapeHtml(item.title)}</p>
+      <button class="saved-list-remove" onclick="event.stopPropagation(); removeFromSavedForLater(${item.tmdbId})" title="Quitar"><svg viewBox="0 0 24 24"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></button>
     </div>`).join('');
-  const addTile = `<button class="saved-add-card" onclick="toggleSavedSearch()">+</button>`;
   box.innerHTML = `
-    <div class="saved-row">${cards}${addTile}</div>
-    <div id="savedSearchBox" style="display:none;margin-bottom:18px;">
+    <div class="saved-list">${rows}</div>
+    <button class="saved-add-full" onclick="toggleSavedSearch()"><span style="font-size:16px;">+</span> Agregar serie</button>
+    <div id="savedSearchBox" style="display:none;margin:10px 0 18px;">
       <div class="autocomplete-wrap" style="position:relative;">
         <input id="savedSearchInput" type="text" placeholder="Busca una serie para guardar..." autocomplete="off" style="width:100%;background:var(--bg-soft);border:1px solid var(--line);border-radius:10px;padding:11px 14px;font-family:inherit;font-size:14px;color:var(--text);">
         <div class="suggestions" id="savedSuggestions"></div>
@@ -3028,7 +3095,7 @@ async function quickAdd(tmdbId, btnEl){
     alert('No se pudo agregar. Probá de nuevo.');
   }
 }
-document.getElementById('refreshDiscoverBtn').addEventListener('click', loadDiscover);
+document.getElementById('refreshDiscoverBtn').addEventListener('click', () => { delete discoverCacheByTab[discoverTab]; loadDiscover(); });
 
 // ---------------- Estadísticas ----------------
 function renderStats2(){
