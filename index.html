@@ -812,6 +812,16 @@
     <div class="preview-sheet" id="previewSheet"></div>
   </div>
 
+  <div class="preview-overlay" id="confirmOverlay" style="z-index:220;">
+    <div class="preview-sheet" style="padding:22px;max-width:380px;">
+      <p id="confirmMessage" style="font-size:14px;line-height:1.5;margin:0 0 18px;white-space:pre-line;"></p>
+      <div style="display:flex;gap:10px;flex-wrap:wrap;">
+        <button class="btn btn-primary" id="confirmYesBtn" style="flex:1;">Sí, ahora</button>
+        <button class="btn btn-ghost" id="confirmNoBtn" style="flex:1;">No, fue antes</button>
+      </div>
+    </div>
+  </div>
+
   <div class="profile-overlay" id="profileOverlay">
     <div class="profile-sheet">
       <div class="profile-sheet-head">
@@ -1598,19 +1608,78 @@ function formatWatchTime(totalMinutes){
 // Si se marcan varios episodios de una sola vez, puede ser que los estés viendo recién ahora
 // (una maratón real) o que sea un registro retroactivo (ya los habías visto hace tiempo).
 // Solo preguntamos cuando el lote es grande — marcar 1 o 2 de más no amerita interrumpir.
+// Ventana propia con dos botones sin ambigüedad (en vez de Aceptar/Cancelar del navegador,
+// que se puede interpretar al revés). Devuelve true si dice "Sí, ahora", false si "No, fue antes".
+function askWatchingNow(message){
+  return new Promise(resolve => {
+    document.getElementById('confirmMessage').textContent = message;
+    document.getElementById('confirmOverlay').classList.add('open');
+    const yesBtn = document.getElementById('confirmYesBtn');
+    const noBtn = document.getElementById('confirmNoBtn');
+    function cleanup(result){
+      document.getElementById('confirmOverlay').classList.remove('open');
+      yesBtn.removeEventListener('click', onYes);
+      noBtn.removeEventListener('click', onNo);
+      resolve(result);
+    }
+    function onYes(){ cleanup(true); }
+    function onNo(){ cleanup(false); }
+    yesBtn.addEventListener('click', onYes);
+    noBtn.addEventListener('click', onNo);
+  });
+}
+
 const RETROACTIVE_THRESHOLD = 3;
-function shouldSkipActivityLog(count){
+async function shouldSkipActivityLog(count){
   if(count < RETROACTIVE_THRESHOLD) return false;
-  const watchingNow = confirm(`Vas a marcar ${count} episodios de una vez.\n\nToca "Aceptar" si los estás viendo recién ahora.\nToca "Cancelar" si en realidad ya los habías visto hace tiempo (así no se ensucia tu racha ni el gráfico de actividad de hoy).`);
+  const watchingNow = await askWatchingNow(`Vas a marcar ${count} episodios de una vez.\n\n¿Los estás viendo recién ahora, o ya los habías visto hace tiempo?`);
   return !watchingNow;
 }
 
-function toggleEpisode(seriesId, seasonNumber, epIndex){
+// Detecta rachas: si vas tocando episodios de a uno, pero son varios de la misma serie
+// en poco tiempo, también puede ser una carga retroactiva aunque cada toque sea individual.
+const recentSingleTouches = {}; // seriesId -> { entries: [{seasonNumber, epIndex, ts}], retroMode: null|true|false }
+async function trackSingleTouch(seriesId, seasonNumber, epIndex, ts){
+  if(!recentSingleTouches[seriesId]) recentSingleTouches[seriesId] = { entries: [], retroMode: null };
+  const bucket = recentSingleTouches[seriesId];
+  const cutoff = ts - 10 * 60 * 1000; // ventana de 10 minutos
+  bucket.entries = bucket.entries.filter(e => e.ts >= cutoff);
+  if(bucket.entries.length === 0) bucket.retroMode = null; // se enfrió la racha, arranca de nuevo
+  bucket.entries.push({ seasonNumber, epIndex, ts });
+
+  if(bucket.retroMode === true){
+    // ya veníamos en modo retroactivo dentro de esta misma racha: no preguntamos de nuevo
+    return true;
+  }
+  if(bucket.retroMode === null && bucket.entries.length >= RETROACTIVE_THRESHOLD){
+    const s = seriesList.find(x => x.id === seriesId);
+    const watchingNow = await askWatchingNow(`Marcaste ${bucket.entries.length} episodios de "${s ? s.title : 'esta serie'}" en los últimos minutos.\n\n¿Los estás viendo recién ahora, o ya los habías visto hace tiempo?`);
+    bucket.retroMode = !watchingNow;
+    if(bucket.retroMode) applyRetroactiveToEntries(seriesId, bucket.entries);
+    return bucket.retroMode;
+  }
+  return false;
+}
+function applyRetroactiveToEntries(seriesId, entries){
+  const s = seriesList.find(x => x.id === seriesId);
+  if(!s) return;
+  entries.forEach(({ seasonNumber, epIndex }) => {
+    const se = s.seasons.find(x => x.number === seasonNumber);
+    if(se && se.touchedAt) delete se.touchedAt[epIndex];
+  });
+  const minTs = Math.min(...entries.map(e => e.ts)) - 1000;
+  activityLog = activityLog.filter(e => !(e.seriesId === seriesId && e.ts >= minTs));
+  try{ localStorage.setItem(ACTIVITY_LOG_KEY, JSON.stringify(activityLog)); }catch(err){}
+  saveData();
+}
+
+async function toggleEpisode(seriesId, seasonNumber, epIndex){
   const s = seriesList.find(x => x.id === seriesId);
   const se = s.seasons.find(x => x.number === seasonNumber);
   const willWatch = !se.watched[epIndex];
   const now = Date.now();
   let extraMarked = 0;
+  let isRetroactive = false;
 
   if(willWatch){
     const priorSeasons = s.seasons.filter(x => x.number < seasonNumber);
@@ -1619,20 +1688,26 @@ function toggleEpisode(seriesId, seasonNumber, epIndex){
       se.watched.slice(0, epIndex).filter(w => !w).length;
 
     if(priorUnwatchedCount > 0 && confirm(`Hay ${priorUnwatchedCount} capítulo${priorUnwatchedCount === 1 ? '' : 's'} anterior${priorUnwatchedCount === 1 ? '' : 'es'} sin marcar (contando temporadas anteriores). ¿Marcarlos también como vistos hasta este punto?`)){
+      // decidimos ANTES de marcar, así todo el lote (incluido el capítulo que tocaste) queda consistente
+      isRetroactive = await shouldSkipActivityLog(1 + priorUnwatchedCount);
+      const stamp = isRetroactive ? null : now;
       priorSeasons.forEach(x => {
         if(!x.touchedAt) x.touchedAt = [];
-        x.watched.forEach((w, i) => { if(!w){ x.watched[i] = true; x.touchedAt[i] = now; extraMarked++; } });
+        x.watched.forEach((w, i) => { if(!w){ x.watched[i] = true; if(stamp) x.touchedAt[i] = stamp; extraMarked++; } });
       });
       if(!se.touchedAt) se.touchedAt = [];
-      for(let i = 0; i < epIndex; i++){ if(!se.watched[i]){ se.watched[i] = true; se.touchedAt[i] = now; extraMarked++; } }
+      for(let i = 0; i < epIndex; i++){ if(!se.watched[i]){ se.watched[i] = true; if(stamp) se.touchedAt[i] = stamp; extraMarked++; } }
+    } else {
+      // toque individual (sin lote hacia atrás): lo pasamos por el detector de rachas recientes
+      isRetroactive = await trackSingleTouch(seriesId, seasonNumber, epIndex, now);
     }
   }
 
   if(!se.touchedAt) se.touchedAt = [];
   se.watched[epIndex] = willWatch;
-  se.touchedAt[epIndex] = now;
+  if(!isRetroactive) se.touchedAt[epIndex] = now; // si es retroactivo, queda sin hora registrada (como lo importado del CSV)
   s.lastActivity = now;
-  if(willWatch && !shouldSkipActivityLog(1 + extraMarked)) logActivity(s.id, 1 + extraMarked);
+  if(willWatch && !isRetroactive) logActivity(s.id, 1 + extraMarked);
   saveData();
   render();
 }
@@ -1974,17 +2049,20 @@ async function renderEpisodeList(s, seasonNumber){
   }).join('') + `</div>`;
 }
 
-function toggleWholeSeason(seriesId, seasonNumber){
+async function toggleWholeSeason(seriesId, seasonNumber){
   const s = seriesList.find(x => x.id === seriesId);
   const se = s.seasons.find(x => x.number === seasonNumber);
   const allWatched = se.watched.every(Boolean);
   const now = Date.now();
+  let stamp = now;
   if(!allWatched){
     const newlyWatched = se.watched.filter(w => !w).length;
-    if(!shouldSkipActivityLog(newlyWatched)) logActivity(s.id, newlyWatched);
+    const isRetroactive = await shouldSkipActivityLog(newlyWatched);
+    if(!isRetroactive) logActivity(s.id, newlyWatched);
+    if(isRetroactive) stamp = null; // queda sin hora registrada, como lo importado del CSV
   }
   se.watched = se.watched.map(() => !allWatched);
-  se.touchedAt = se.watched.map(() => now);
+  se.touchedAt = se.watched.map(() => stamp === null ? undefined : stamp);
   s.lastActivity = now;
   saveData();
   render();
