@@ -209,7 +209,7 @@
   .continue-hero-play:active{transform:scale(.94);}
   .dash-cards-row{
     display:grid;
-    grid-template-columns:repeat(auto-fit, minmax(220px, 1fr));
+    grid-template-columns:repeat(2, 1fr);
     gap:12px;
     margin-bottom:8px;
   }
@@ -1059,7 +1059,6 @@ create policy "update own" on public.bitacora for update using (auth.uid() = use
     <div class="dash-cards-row">
       <div class="dash-card" id="cardResumen"></div>
       <div class="dash-card" id="cardAvance"></div>
-      <div class="dash-card dash-card-dark" id="cardProximo"></div>
     </div>
 
     <div id="continueHeroContainer"></div>
@@ -1069,6 +1068,8 @@ create policy "update own" on public.bitacora for update using (auth.uid() = use
       <button onclick="switchTab('series')">ver todas →</button>
     </div>
     <div id="continueContainer"></div>
+
+    <div class="dash-card dash-card-dark" id="cardProximo" style="margin-bottom:22px;"></div>
 
     <div class="dash-section-title">
       <span>Próximos estrenos</span>
@@ -3994,7 +3995,7 @@ function renderDashboard(){
       <div class="continue-hero" onclick="goToSeries('${topShow.id}')">
         ${topShow.poster ? `<img class="continue-hero-poster" src="${topShow.poster}" alt="">` : `<div class="continue-hero-poster"></div>`}
         <div class="continue-hero-body">
-          <p class="continue-hero-label">Continuar viendo</p>
+          <p class="continue-hero-label">Continuar</p>
           <p class="continue-hero-title">${escapeHtml(topShow.title)}</p>
           <p class="continue-hero-ep">${next ? `T${next.season} · Ep ${next.episode}` : ''}</p>
           <div class="continue-hero-track"><div class="continue-hero-fill" style="width:${pct}%"></div></div>
