@@ -239,17 +239,20 @@
   .dash-card-foot-row strong{color:var(--text);font-size:14px;font-weight:700;margin-right:3px;}
 
   .dash-card-dark{
-    background:#1c1428;color:#f3efe4;border:1px solid #2c2440;
+    background:#3A1B5A;color:#FFFBF2;border:none;border-radius:var(--r-lg);
     position:relative;overflow:hidden;
   }
-  .dash-card-dark .dash-card-label{color:#b9aecf;}
-  .dash-card-dark .dash-card-label svg{stroke:#b9aecf;}
+  .dash-card-dark .dash-card-label{
+    font-family:'Bricolage Grotesque',serif;font-size:15px;font-weight:700;
+    text-transform:none;letter-spacing:0;color:#FFFBF2;
+  }
+  .dash-card-dark .dash-card-label svg{stroke:#F1B24A;}
   .dash-next-row{display:flex;gap:12px;align-items:center;}
-  .dash-next-poster{width:44px;height:64px;border-radius:8px;object-fit:cover;background:#2c2440;flex-shrink:0;}
-  .dash-next-text{font-size:11px;color:#b9aecf;margin-bottom:6px;}
+  .dash-next-poster{width:52px;height:78px;border-radius:8px;object-fit:cover;background:#6a4a8c;flex-shrink:0;}
+  .dash-next-text{font-size:13px;color:#FFFBF2;opacity:.85;margin-bottom:6px;}
   .dash-next-countdown{display:flex;gap:14px;}
-  .dash-next-countdown .t-num{font-family:'Bricolage Grotesque',serif;font-size:22px;font-weight:700;color:var(--gold);}
-  .dash-next-countdown .t-lbl{font-family:'JetBrains Mono',monospace;font-size:9px;text-transform:uppercase;color:#b9aecf;}
+  .dash-next-countdown .t-num{font-family:'Bricolage Grotesque',serif;font-size:26px;font-weight:700;line-height:1;color:var(--gold);}
+  .dash-next-countdown .t-lbl{font-family:inherit;font-size:11px;text-transform:none;color:#FFFBF2;opacity:.75;}
 
   .continue-card{position:relative;}
   .shared-badge{
@@ -2946,7 +2949,7 @@ function renderWatchHistory(){
 
 function renderCalendar(){
   const container = document.getElementById('calendarContainer');
-  const withDates = seriesList.filter(s => s.nextEpisode && s.nextEpisode.air_date);
+  const withDates = seriesList.filter(s => !s.abandoned && s.nextEpisode && s.nextEpisode.air_date);
   if(withDates.length === 0){
     container.innerHTML = `<div class="empty"><strong>Nada programado todavía</strong>Agrega series con TMDB (no manuales) para ver sus próximos estrenos, o toca "Actualizar" si ya las tienes cargadas.</div>`;
     return;
@@ -4239,7 +4242,7 @@ function renderDashboard(){
   // ---- Tarjeta 3: Tu próximo estreno ----
   const today = new Date(); today.setHours(0,0,0,0);
   const upcoming = seriesList
-    .filter(s => s.nextEpisode && s.nextEpisode.air_date && new Date(s.nextEpisode.air_date + 'T00:00:00') >= today)
+    .filter(s => !s.abandoned && s.nextEpisode && s.nextEpisode.air_date && new Date(s.nextEpisode.air_date + 'T00:00:00') >= today)
     .sort((a,b) => new Date(a.nextEpisode.air_date) - new Date(b.nextEpisode.air_date));
   const cardProximo = document.getElementById('cardProximo');
   if(upcoming.length === 0){
