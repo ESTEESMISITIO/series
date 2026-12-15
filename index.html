@@ -576,6 +576,7 @@
     font-size:10.5px;color:var(--muted);margin-top:2px;
   }
   .ep-date.future{color:var(--teal);}
+  .ep-unavail{display:inline-block;margin-left:6px;background:var(--bg-soft);color:var(--muted);border:1px solid var(--line);border-radius:999px;padding:1px 8px;font-size:10.5px;white-space:nowrap;}
   .ep-loading{
     text-align:center;padding:20px;color:var(--muted);
     font-family:'JetBrains Mono',monospace;font-size:12px;
@@ -2187,6 +2188,15 @@ async function renderEpisodeList(s, seasonNumber){
   // intenta traer nombres/fechas reales desde TMDB (cacheado)
   const eps = s.tmdbId ? await fetchSeasonEpisodes(s.tmdbId, seasonNumber) : null;
 
+  // ¿La serie tiene dónde verse en Chile? (dato cacheado de "Dónde verla"). Si TMDB ya respondió
+  // y no hay streaming ni arriendo en Chile, los estrenos recientes de afuera no se marcan como disponibles.
+  let noStreamInChile = false;
+  if(s.tmdbId){
+    const prov = await tmdbGetWatchProviders(s.tmdbId);
+    const known = providersCache[s.tmdbId] !== undefined; // si falló la consulta, no sabemos: no marcamos nada
+    noStreamInChile = known && (!prov || ([...(prov.flatrate||[]), ...(prov.ads||[]), ...(prov.rent||[])].length === 0));
+  }
+
   // si el usuario cambió de temporada mientras cargaba, no pisar
   if(openSeriesId !== s.id || activeSeasonBySeries[s.id] !== seasonNumber) return;
 
@@ -2202,7 +2212,9 @@ async function renderEpisodeList(s, seasonNumber){
       const d = new Date(info.air_date + 'T00:00:00');
       const isFuture = d > today;
       const label = d.toLocaleDateString('es-CL', { day: 'numeric', month: 'short', year: 'numeric' });
-      dateHtml = `<div class="ep-date ${isFuture ? 'future' : ''}">${isFuture ? 'Se estrena el ' : ''}${label}</div>`;
+      const daysAgo = Math.round((today - d) / 86400000);
+      const notYetHere = noStreamInChile && !isFuture && !w && daysAgo <= 60;
+      dateHtml = `<div class="ep-date ${isFuture ? 'future' : ''}">${isFuture ? 'Se estrena el ' : ''}${label}${notYetHere ? '<span class="ep-unavail">Aún no disponible en Chile</span>' : ''}</div>`;
     }
 
     return `<div class="ep-row ${w ? 'watched' : ''}" onclick="toggleEpisode('${s.id}', ${seasonNumber}, ${i})">
