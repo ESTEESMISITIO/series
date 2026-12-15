@@ -272,20 +272,22 @@
   .poster-status-badge svg{width:11px;height:11px;stroke:currentColor;fill:none;stroke-width:3;stroke-linecap:round;stroke-linejoin:round;}
 
   .dash-section-title{
-    font-family:'JetBrains Mono',monospace;
-    font-size:11px;text-transform:uppercase;letter-spacing:.08em;
-    color:var(--muted);margin:24px 0 10px;
+    font-family:'Bricolage Grotesque',serif;
+    font-size:17px;font-weight:700;
+    color:var(--text);margin:24px 0 12px;
     display:flex;justify-content:space-between;align-items:center;
   }
   .dash-section-title:first-of-type{margin-top:0;}
   .dash-section-title button{
     background:none;border:none;color:var(--teal);
-    font-family:inherit;font-size:11px;cursor:pointer;text-transform:none;letter-spacing:0;
+    font-family:inherit;font-size:12.5px;font-weight:500;cursor:pointer;text-transform:none;letter-spacing:0;
   }
   .continue-row{
-    display:flex;gap:12px;overflow-x:auto;padding-bottom:6px;
-    scrollbar-width:thin;
+    display:flex;gap:12px;overflow-x:auto;padding-bottom:0;margin-bottom:20px;
+    scrollbar-width:none;
   }
+  .continue-row::-webkit-scrollbar{display:none;}
+  #continueContainer .empty{margin-bottom:20px;}
   .continue-card{
     flex:0 0 130px;
     background:var(--card);
@@ -303,8 +305,8 @@
     white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
   }
   .continue-next{
-    font-family:'JetBrains Mono',monospace;
-    font-size:10.5px;color:var(--gold);
+    font-family:inherit;
+    font-size:11.5px;font-weight:500;color:#9A6A12;
   }
   .continue-mini-track{
     height:3px;background:var(--bg-soft);border-radius:2px;
@@ -747,8 +749,8 @@
   .cal-poster{width:38px;height:56px;border-radius:5px;object-fit:cover;background:var(--bg-soft);flex-shrink:0;}
   .cal-info{flex:1;min-width:0;}
   .cal-title{font-size:14px;font-weight:600;}
-  .cal-ep{font-family:'JetBrains Mono',monospace;font-size:11px;color:var(--muted);margin-top:2px;}
-  .cal-date{font-family:'JetBrains Mono',monospace;font-size:11px;color:var(--gold);white-space:nowrap;display:flex;align-items:center;gap:4px;}
+  .cal-ep{font-size:12px;color:var(--muted);margin-top:2px;}
+  .cal-date{font-size:12px;font-weight:600;background:var(--gold);color:#120A1F;border-radius:999px;padding:5px 11px;white-space:nowrap;display:flex;align-items:center;gap:4px;}
   .cal-date svg{width:12px;height:12px;stroke:currentColor;fill:none;stroke-width:2;}
 
   /* ---- Discover tab ---- */
@@ -872,7 +874,7 @@
   .record-row .rec-label{color:var(--muted);}
   .record-row .rec-val{font-weight:600;text-align:right;}
 
-  footer{text-align:center;color:var(--muted);font-size:12px;margin-top:20px;font-family:'JetBrains Mono',monospace;line-height:1.6;}
+  footer{text-align:center;color:var(--muted);font-size:11.5px;margin-top:24px;font-family:inherit;line-height:1.6;padding:0 12px;}
 
   /* ---- bottom nav ---- */
   .bottom-nav{
@@ -4284,7 +4286,7 @@ function renderDashboard(){
         ${poster}
         <div class="cal-info">
           <div class="cal-title">${escapeHtml(s.title)}</div>
-          <div class="cal-ep">T${ep.season_number} · Ep ${ep.episode_number}${ep.name ? ' — ' + escapeHtml(ep.name) : ''}</div>
+          <div class="cal-ep">T${ep.season_number} · Ep ${ep.episode_number}${ep.name && !/^episodio\s*\d+$/i.test(ep.name.trim()) ? ' — ' + escapeHtml(ep.name) : ''}</div>
         </div>
         <div class="cal-date">${formatRelativeDate(ep.air_date)}</div>
       </div>`;
