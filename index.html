@@ -3382,7 +3382,18 @@ async function quickSaveForLater(tmdbId, btnEl){
   btnEl.setAttribute('onclick', `event.stopPropagation(); removeFromSavedForLater(${tmdbId})`);
 }
 
+// Si una serie guardada para ver después ya está en tu bitácora, sale sola de esa lista
+function purgeOwnedFromSavedForLater(){
+  if(!savedForLater.length || !seriesList.length) return;
+  const owned = new Set(seriesList.map(x => x.tmdbId).filter(Boolean));
+  const keep = savedForLater.filter(x => !owned.has(x.tmdbId));
+  if(keep.length === savedForLater.length) return;
+  savedForLater.filter(x => owned.has(x.tmdbId)).forEach(x => { savedForLaterRemoved[x.tmdbId] = Date.now(); });
+  savedForLater = keep;
+  persistSavedForLater();
+}
 function renderSavedForLater(){
+  purgeOwnedFromSavedForLater();
   const box = document.getElementById('savedForLaterContainer');
   document.getElementById('savedForLaterTitle').textContent = `Para ver después${savedForLater.length ? ` (${savedForLater.length})` : ''}`;
   const chips = savedForLater.map(item => `
