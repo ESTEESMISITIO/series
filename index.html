@@ -809,10 +809,61 @@
   .bar-fill{height:100%;background:linear-gradient(90deg,var(--teal),var(--gold));border-radius:5px;}
   .bar-val{width:32px;text-align:right;font-family:'JetBrains Mono',monospace;font-size:11px;color:var(--muted);flex-shrink:0;}
 
+  /* ---- Stats tab (rediseño: cabecera oscura + secciones livianas) ---- */
+  .st-hero{background:#3A1B5A;color:#FFFBF2;border-radius:16px;padding:18px 16px 20px;margin-bottom:18px;}
+  .st-hero .st-eyebrow{font-family:'JetBrains Mono',monospace;font-size:11px;letter-spacing:.08em;text-transform:uppercase;opacity:.7;}
+  .st-hero .st-hours-row{display:flex;align-items:baseline;gap:6px;margin:4px 0 4px;flex-wrap:wrap;}
+  .st-hero .st-hours{font-family:'Bricolage Grotesque',serif;font-size:44px;font-weight:700;line-height:1;}
+  .st-hero .st-hours-unit{font-size:16px;opacity:.8;}
+  .st-hero .st-streak{margin-left:auto;background:var(--gold);color:#120A1F;border-radius:999px;padding:4px 11px;font-size:12px;font-weight:600;}
+  .st-hero .st-sub{font-size:12px;opacity:.75;margin-bottom:14px;}
+  .st-hero .st-top-lbl{font-size:12px;opacity:.75;margin-bottom:8px;}
+  .st-top{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;}
+  .st-top-item{min-width:0;}
+  .st-top-poster{position:relative;aspect-ratio:2/3;border-radius:8px;background:#6a4a8c;overflow:hidden;}
+  .st-top-poster img{width:100%;height:100%;object-fit:cover;display:block;}
+  .st-top-rank{position:absolute;top:5px;left:5px;width:19px;height:19px;border-radius:50%;background:#FFFBF2;color:#120A1F;display:flex;align-items:center;justify-content:center;font-size:10px;font-weight:700;}
+  .st-top-item:first-child .st-top-rank{background:var(--gold);}
+  .st-top-name{font-size:11px;margin-top:5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+  .st-top-hrs{font-size:10px;opacity:.7;}
+  .st-section{padding:4px 2px 18px;margin-bottom:16px;border-bottom:1px solid var(--line);}
+  .st-section:last-of-type{border-bottom:none;}
+  .st-section h3{font-family:'Bricolage Grotesque',serif;font-size:15px;margin:0 0 12px;}
+  .st-grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px 12px;}
+  .st-kpi .k-lbl{font-size:11px;color:var(--muted);}
+  .st-kpi .k-num{font-family:'Bricolage Grotesque',serif;font-size:24px;font-weight:700;line-height:1.15;}
+  .st-kpi .k-num small{font-size:12px;color:var(--muted);font-weight:400;font-family:inherit;}
+  .st-kpi .k-note{font-size:11px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+  .st-kpi .k-note.good{color:var(--green);}
+  .st-state-bar{display:flex;height:10px;border-radius:99px;overflow:hidden;background:var(--bg-soft);}
+  .st-state-legend{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:11px;color:var(--muted);margin-top:8px;}
+  .st-state-legend i{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:5px;}
+  .st-falta-big{display:flex;justify-content:space-between;align-items:baseline;gap:8px;}
+  .st-falta-big .k-num{font-family:'Bricolage Grotesque',serif;font-size:24px;font-weight:700;}
+  .st-falta-big .k-num small{font-size:12px;color:var(--muted);font-weight:400;font-family:inherit;}
+  .st-falta-txt{font-size:12px;color:var(--muted);margin:4px 0 10px;line-height:1.45;}
+  .st-almost{display:flex;align-items:center;gap:10px;border-top:1px solid var(--line);padding-top:10px;}
+  .st-almost img,.st-almost .ph{width:30px;aspect-ratio:2/3;border-radius:4px;object-fit:cover;background:var(--bg-soft);flex-shrink:0;}
+  .st-almost .tx{flex:1;min-width:0;font-size:12px;}
+  .st-almost .tx b{display:block;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+  .st-almost .tx span{color:var(--muted);}
+  .st-almost .pct{background:var(--gold);border-radius:99px;padding:3px 9px;font-size:11px;font-weight:600;color:#120A1F;}
+  .st-dec{display:flex;align-items:flex-end;gap:6px;height:56px;}
+  .st-dec div{flex:1;max-width:56px;background:var(--line);border-radius:3px;min-height:3px;}
+  .st-dec div.top{background:var(--teal);}
+  .st-dec-lbl{display:flex;gap:6px;font-family:'JetBrains Mono',monospace;font-size:10px;color:var(--muted);margin-top:4px;}
+  .st-dec-lbl span{flex:1;text-align:center;}
+  .st-sub-lbl{font-size:12px;color:var(--muted);margin-bottom:6px;}
+  .st-rank-row{display:flex;align-items:center;gap:10px;padding:9px 0;border-bottom:1px solid var(--line);font-size:13px;}
+  .st-rank-row:last-child{border-bottom:none;}
+  .st-rank-row .n{font-family:'JetBrains Mono',monospace;color:var(--muted);width:16px;flex-shrink:0;}
+  .st-rank-row .t{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+  .st-rank-row .v{color:var(--muted);flex-shrink:0;}
+
   .activity-chart{display:flex;align-items:flex-end;gap:4px;height:90px;}
   .activity-bar-wrap{flex:1;display:flex;flex-direction:column;align-items:center;height:100%;justify-content:flex-end;gap:4px;}
-  .activity-bar{width:100%;max-width:18px;background:var(--gold);border-radius:3px 3px 0 0;min-height:2px;}
-  .activity-bar.today{background:var(--green);}
+  .activity-bar{width:100%;max-width:18px;background:var(--gold);border-radius:4px;min-height:2px;}
+  .activity-bar.today{background:var(--teal);}
   .activity-day-lbl{font-family:'JetBrains Mono',monospace;font-size:9px;color:var(--muted);}
 
   .record-row{display:flex;justify-content:space-between;align-items:center;padding:8px 0;border-bottom:1px solid var(--line);font-size:13px;}
@@ -1157,30 +1208,47 @@ create policy "update own" on public.bitacora for update using (auth.uid() = use
 
   <!-- ===== TAB: ESTADÍSTICAS ===== -->
   <section class="tab-section" id="tab-stats">
-    <div class="big-stat-row" id="bigStatsRow"></div>
-    <div class="stat-block">
-      <h3>Actividad (últimos 14 días)</h3>
+    <div class="st-hero" id="statsHero"></div>
+    <div class="st-section">
+      <h3>Últimos 14 días</h3>
       <div id="activityChart"></div>
     </div>
-    <div class="stat-block">
-      <h3>Géneros favoritos</h3>
-      <div id="genreBars"></div>
-    </div>
-    <div class="stat-block">
-      <h3>Plataformas favoritas</h3>
-      <div id="platformBars"></div>
-    </div>
-    <div class="stat-block">
+    <div class="st-section">
       <h3>Series por estado</h3>
       <div id="statusBars"></div>
     </div>
-    <div class="stat-block">
+    <div class="st-section" id="stLogrosSec">
+      <h3>Logros</h3>
+      <div id="stLogros"></div>
+    </div>
+    <div class="st-section" id="stFaltaSec">
+      <h3>Lo que te falta</h3>
+      <div id="stFalta"></div>
+    </div>
+    <div class="st-section" id="stGustosSec">
+      <h3>Gustos y compartidas</h3>
+      <div id="stGustos"></div>
+    </div>
+    <div class="st-section">
+      <h3>Géneros favoritos</h3>
+      <div id="genreBars"></div>
+    </div>
+    <div class="st-section">
+      <h3>Plataformas favoritas</h3>
+      <div id="platformBars"></div>
+    </div>
+    <div class="st-section">
       <h3>Récords</h3>
       <div id="recordsBlock"></div>
     </div>
-    <div class="stat-block">
+    <div class="st-section">
       <h3>Reparto favorito</h3>
       <div id="castBars"></div>
+    </div>
+    <div class="st-section st-account">
+      <h3>Cuenta</h3>
+      <p class="sub" style="margin:0 0 10px;">Perfil, sincronización en la nube y configuración.</p>
+      <button class="detail-action-pill" type="button" onclick="openProfile()">Abrir perfil y configuración</button>
     </div>
   </section>
 
@@ -3126,13 +3194,16 @@ document.getElementById('refreshDiscoverBtn').addEventListener('click', () => { 
 
 // ---------------- Estadísticas ----------------
 function renderStats2(){
+  const DAY = 24*60*60*1000;
   let watchedEpisodes = 0, totalMinutes = 0, completed = 0, watching = 0, pending = 0, abandoned = 0;
-  const genreCount = {};
-  let longest = null; // {title, episodes}
+  const genreMin = {};
+  let longest = null;
+  const perSeries = [];
   seriesList.forEach(s => {
     const { watched, total } = computeProgress(s);
+    const mins = getWatchedMinutes(s);
     watchedEpisodes += watched;
-    totalMinutes += getWatchedMinutes(s);
+    totalMinutes += mins;
     const st = computeStatus(s);
     if(st === 'completada'){
       completed++;
@@ -3141,17 +3212,34 @@ function renderStats2(){
     else if(st === 'viendo') watching++;
     else if(st === 'pendiente') pending++;
     else if(st === 'abandonada') abandoned++;
-    (s.genres || []).forEach(g => { genreCount[g] = (genreCount[g] || 0) + 1; });
+    (s.genres || []).forEach(g => { genreMin[g] = (genreMin[g] || 0) + mins; });
+    perSeries.push({ s, st, watched, total, mins });
   });
   const totalHours = Math.round(totalMinutes / 60);
+  const streak = computeStreak();
 
-  document.getElementById('bigStatsRow').innerHTML = `
-    <div class="big-stat"><div class="num" style="color:var(--gold)">${fmt(watchedEpisodes)}</div><div class="lbl">episodios</div></div>
-    <div class="big-stat"><div class="num" style="color:var(--teal)">${fmt(totalHours)}</div><div class="lbl">horas estimadas</div></div>
-    <div class="big-stat"><div class="num" style="color:var(--green)">${fmt(seriesList.length)}</div><div class="lbl">series en total</div></div>
+  // ---- cabecera oscura + top 3 por tiempo visto ----
+  const top3 = perSeries.filter(x => x.mins > 0).sort((a,b) => b.mins - a.mins).slice(0,3);
+  document.getElementById('statsHero').innerHTML = `
+    <div class="st-eyebrow">Tu tiempo viendo</div>
+    <div class="st-hours-row">
+      <span class="st-hours">${fmt(totalHours)}</span><span class="st-hours-unit">horas</span>
+      ${streak > 0 ? `<span class="st-streak">Racha ${streak} día${streak === 1 ? '' : 's'}</span>` : ''}
+    </div>
+    <div class="st-sub">${fmt(watchedEpisodes)} episodios en ${fmt(seriesList.length)} serie${seriesList.length === 1 ? '' : 's'}</div>
+    ${top3.length ? `
+      <div class="st-top-lbl">Tus series más vistas</div>
+      <div class="st-top">
+        ${top3.map((x, i) => `
+          <div class="st-top-item">
+            <div class="st-top-poster">${x.s.poster ? `<img src="${x.s.poster}" alt="">` : ''}<span class="st-top-rank">${i+1}</span></div>
+            <div class="st-top-name">${escapeHtml(x.s.title)}</div>
+            <div class="st-top-hrs">${fmt(Math.round(x.mins/60))} h</div>
+          </div>`).join('')}
+      </div>` : `<div class="st-top-lbl">Marca episodios para ver tus series más vistas.</div>`}
   `;
 
-  // actividad de los últimos 14 días
+  // ---- actividad 14 días ----
   const daily = getDailyActivityCounts(14);
   const maxDaily = Math.max(1, ...daily.map(d => d.count));
   const todayKey = dayString(Date.now());
@@ -3162,21 +3250,156 @@ function renderStats2(){
           <div class="activity-bar ${d.key === todayKey ? 'today' : ''}" style="height:${d.count ? Math.max(6, (d.count/maxDaily*100)) : 2}%" title="${d.count} episodio(s)"></div>
           <div class="activity-day-lbl">${d.date.toLocaleDateString('es-CL', { day: 'numeric' })}</div>
         </div>`).join('')}
-    </div>
-  `;
+    </div>`;
 
-  const genres = Object.entries(genreCount).sort((a,b) => b[1]-a[1]).slice(0,6);
-  const maxGenre = genres.length ? genres[0][1] : 1;
+  // ---- series por estado (barra apilada) ----
+  const statusData = [['Viendo', watching, '#F1B24A'], ['Pendientes', pending, '#7a4fa0'], ['Completadas', completed, '#4f8a58'], ['Abandonadas', abandoned, '#C0654A']];
+  const statusTotal = Math.max(1, watching + pending + completed + abandoned);
+  document.getElementById('statusBars').innerHTML = `
+    <div class="st-state-bar">${statusData.map(([l,c,col]) => c ? `<div style="width:${c/statusTotal*100}%;background:${col}" title="${l}: ${c}"></div>` : '').join('')}</div>
+    <div class="st-state-legend">${statusData.map(([l,c,col]) => `<span><i style="background:${col}"></i>${l} ${fmt(c)}</span>`).join('')}</div>`;
+
+  // ---- datos por episodio con hora real (touchedAt es permanente; activityLog solo guarda 120 días) ----
+  const dayCounts = {};          // día -> { total, bySeries }
+  const now = Date.now();
+  let minutes28 = 0; const days28 = new Set();
+  seriesList.forEach(s => {
+    s.seasons.forEach(se => {
+      (se.touchedAt || []).forEach((ts, i) => {
+        if(!ts || !se.watched[i]) return;
+        const k = dayString(ts);
+        if(!dayCounts[k]) dayCounts[k] = { total: 0, bySeries: {} };
+        dayCounts[k].total++;
+        dayCounts[k].bySeries[s.id] = (dayCounts[k].bySeries[s.id] || 0) + 1;
+        if(now - ts <= 28*DAY){ minutes28 += (s.runtime || 40); days28.add(k); }
+      });
+    });
+  });
+
+  // ---- logros ----
+  const thisYear = new Date().getFullYear(), thisMonth = new Date().getMonth();
+  let marathon = null;
+  Object.entries(dayCounts).forEach(([k, v]) => {
+    if(!marathon || v.total > marathon.total) marathon = { key: k, total: v.total, bySeries: v.bySeries };
+  });
+  let finishedYear = 0, finishedMonth = 0;
+  const durations = [];
+  perSeries.forEach(x => {
+    if(x.st !== 'completada') return;
+    const stamps = [];
+    let allStamped = true, nWatched = 0;
+    x.s.seasons.forEach(se => se.watched.forEach((w, i) => {
+      if(!w) return; nWatched++;
+      const ts = (se.touchedAt || [])[i];
+      if(ts) stamps.push(ts); else allStamped = false;
+    }));
+    let finish = stamps.length ? Math.max(...stamps) : (x.s.importLastWatched || 0);
+    if(finish){
+      const d = new Date(finish);
+      if(d.getFullYear() === thisYear){ finishedYear++; if(d.getMonth() === thisMonth) finishedMonth++; }
+    }
+    if(allStamped && stamps.length >= 2){
+      const d0 = new Date(Math.min(...stamps)); d0.setHours(0,0,0,0);
+      const d1 = new Date(Math.max(...stamps)); d1.setHours(0,0,0,0);
+      durations.push({ title: x.s.title, days: Math.round((d1 - d0) / DAY) + 1 });
+    }
+  });
+  const avgDur = durations.length ? Math.round(durations.reduce((a,d) => a + d.days, 0) / durations.length) : null;
+  const fastest = durations.length ? durations.reduce((m,d) => d.days < m.days ? d : m) : null;
+  let marathonNote = '';
+  if(marathon){
+    const topId = Object.entries(marathon.bySeries).sort((a,b) => b[1]-a[1])[0][0];
+    const ts = seriesList.find(x => x.id === topId);
+    const [yy,mm,dd] = marathon.key.split('-').map(Number);
+    const ds = new Date(yy, mm-1, dd).toLocaleDateString('es-CL', { weekday:'short', day:'numeric', month:'short' });
+    marathonNote = `${ds}${ts ? ' · ' + ts.title : ''}`;
+  }
+  const kpi = (lbl, num, unit, note, good) => `
+    <div class="st-kpi"><div class="k-lbl">${lbl}</div><div class="k-num">${num}${unit ? ` <small>${unit}</small>` : ''}</div>${note ? `<div class="k-note ${good ? 'good' : ''}">${escapeHtml(note)}</div>` : ''}</div>`;
+  const logrosEl = document.getElementById('stLogros');
+  logrosEl.innerHTML = `<div class="st-grid2">
+    ${kpi('Maratón récord', marathon ? fmt(marathon.total) : '—', marathon ? 'episodios' : '', marathonNote)}
+    ${kpi('Terminadas este año', fmt(finishedYear), '', finishedMonth ? `${finishedMonth} este mes` : 'ninguna este mes', finishedMonth > 0)}
+    ${kpi('Demoras en terminar una', avgDur !== null ? fmt(avgDur) : '—', avgDur !== null ? 'días' : '', avgDur !== null ? 'en promedio' : 'sin datos aún')}
+    ${kpi('La más rápida', fastest ? fmt(fastest.days) : '—', fastest ? (fastest.days === 1 ? 'día' : 'días') : '', fastest ? fastest.title : 'sin datos aún')}
+  </div>
+  <p class="st-falta-txt" style="margin:12px 0 0;">Maratón y tiempos usan solo lo que marcaste en tiempo real; lo cargado como "ya lo vi" no tiene fecha.</p>`;
+
+  // ---- lo que te falta ----
+  let remEps = 0, remMin = 0, almost = null;
+  perSeries.forEach(x => {
+    if(x.st !== 'viendo' && x.st !== 'pendiente') return;
+    const rem = x.total - x.watched;
+    remEps += rem;
+    remMin += rem * (x.s.runtime || 40);
+    if(x.st === 'viendo' && rem > 0 && (!almost || rem < almost.rem || (rem === almost.rem && x.watched/x.total > almost.pct))){
+      almost = { s: x.s, rem, pct: x.watched / x.total };
+    }
+  });
+  const faltaSec = document.getElementById('stFaltaSec');
+  if(remEps === 0){
+    faltaSec.style.display = 'none';
+  } else {
+    faltaSec.style.display = '';
+    const weeklyMin = minutes28 / 4;
+    let proj = '';
+    if(days28.size >= 3 && weeklyMin > 0){
+      const weeks = Math.round(remMin / weeklyMin);
+      const wTxt = weeks > 104 ? 'más de 2 años' : weeks <= 1 ? 'alrededor de una semana' : `unas ${weeks} semanas`;
+      proj = `Al ritmo de tus últimas 4 semanas (≈ ${Math.max(1, Math.round(weeklyMin/60))} h por semana), terminarías tu lista en ${wTxt}.`;
+    } else {
+      proj = 'Cuando lleves unas semanas marcando episodios, te digo cuándo terminarías tu lista.';
+    }
+    document.getElementById('stFalta').innerHTML = `
+      <div class="st-falta-big"><span class="k-num">${fmt(remEps)} <small>episodios</small></span><span style="font-size:12px;color:var(--muted);">≈ ${fmt(Math.round(remMin/60))} h</span></div>
+      <div class="st-falta-txt">${proj}</div>
+      ${almost ? `<div class="st-almost">
+        ${almost.s.poster ? `<img src="${almost.s.poster}" alt="">` : `<div class="ph"></div>`}
+        <div class="tx"><b>Estás por terminar ${escapeHtml(almost.s.title)}</b><span>Falta${almost.rem === 1 ? '' : 'n'} ${almost.rem} episodio${almost.rem === 1 ? '' : 's'}</span></div>
+        <span class="pct">${Math.round(almost.pct*100)}%</span>
+      </div>` : ''}`;
+  }
+
+  // ---- gustos y compartidas ----
+  const decCount = {};
+  seriesList.forEach(s => {
+    const y = parseInt((s.firstAirDate || '').slice(0,4), 10);
+    if(!y) return;
+    const dec = Math.floor(y / 10) * 10;
+    decCount[dec] = (decCount[dec] || 0) + 1;
+  });
+  const decs = Object.keys(decCount).map(Number).sort((a,b) => a-b);
+  const gustosSec = document.getElementById('stGustosSec');
+  let sharedMin = 0;
+  perSeries.forEach(x => { if(x.s.shared) sharedMin += x.mins; });
+  let gustosHtml = '';
+  if(decs.length){
+    const shown = [];
+    for(let d = decs[0]; d <= decs[decs.length-1]; d += 10) shown.push(d);
+    const last = shown.slice(-6);
+    const maxDec = Math.max(...last.map(d => decCount[d] || 0), 1);
+    const topDec = last.reduce((m,d) => (decCount[d]||0) > (decCount[m]||0) ? d : m, last[0]);
+    const decLbl = d => d >= 2000 ? `${String(d).slice(2)}s` : `${String(d).slice(2)}s`;
+    gustosHtml += `<div class="st-sub-lbl">Tu década favorita: los ${decLbl(topDec)} (${decCount[topDec]} series)</div>
+      <div class="st-dec">${last.map(d => `<div class="${d === topDec ? 'top' : ''}" style="height:${Math.max(6, (decCount[d]||0)/maxDec*100)}%" title="${d}s: ${decCount[d]||0}"></div>`).join('')}</div>
+      <div class="st-dec-lbl">${last.map(d => `<span style="${d === topDec ? 'color:var(--teal);font-weight:600' : ''}">${decLbl(d)}</span>`).join('')}</div>`;
+  }
+  if(seriesList.some(s => s.shared) && totalMinutes > 0){
+    const pct = Math.round(sharedMin / totalMinutes * 100);
+    gustosHtml += `<div class="st-sub-lbl" style="margin-top:16px;">Tiempo que ves con tu pareja</div>
+      <div class="st-state-bar"><div style="width:${pct}%;background:#B23A7A"></div></div>
+      <div style="display:flex;justify-content:space-between;font-size:11px;margin-top:6px;"><span style="color:#B23A7A;">Compartidas ${pct}% · ${fmt(Math.round(sharedMin/60))} h</span><span style="color:var(--muted);">Solo tuyas ${100-pct}%</span></div>`;
+  }
+  if(gustosHtml){ gustosSec.style.display = ''; document.getElementById('stGustos').innerHTML = gustosHtml; }
+  else gustosSec.style.display = 'none';
+
+  // ---- géneros (lista con horas) ----
+  const genres = Object.entries(genreMin).filter(([,m]) => m > 0).sort((a,b) => b[1]-a[1]).slice(0,5);
   document.getElementById('genreBars').innerHTML = genres.length
-    ? genres.map(([name, count]) => `
-        <div class="bar-row">
-          <div class="bar-label">${escapeHtml(name)}</div>
-          <div class="bar-track"><div class="bar-fill" style="width:${(count/maxGenre*100)}%"></div></div>
-          <div class="bar-val">${count}</div>
-        </div>`).join('')
+    ? genres.map(([name, m], i) => `<div class="st-rank-row"><span class="n">${i+1}</span><span class="t">${escapeHtml(name)}</span><span class="v">${fmt(Math.round(m/60))} h</span></div>`).join('')
     : `<p class="sub">Agrega series desde TMDB para ver sus géneros acá.</p>`;
 
-  // plataformas favoritas (a partir de lo que ya se cacheó al abrir cada ficha)
+  // ---- plataformas (a partir de lo que ya se cacheó al abrir cada ficha) ----
   const platformCount = {};
   seriesList.forEach(s => {
     if(!s.tmdbId) return;
@@ -3186,34 +3409,17 @@ function renderStats2(){
       platformCount[p.name] = (platformCount[p.name] || 0) + 1;
     });
   });
-  const platforms = Object.entries(platformCount).sort((a,b) => b[1]-a[1]).slice(0,6);
-  const maxPlatform = platforms.length ? platforms[0][1] : 1;
+  const platforms = Object.entries(platformCount).sort((a,b) => b[1]-a[1]).slice(0,5);
   document.getElementById('platformBars').innerHTML = platforms.length
-    ? platforms.map(([name, count]) => `
-        <div class="bar-row">
-          <div class="bar-label">${escapeHtml(name)}</div>
-          <div class="bar-track"><div class="bar-fill" style="width:${(count/maxPlatform*100)}%;background:var(--teal)"></div></div>
-          <div class="bar-val">${count}</div>
-        </div>`).join('')
+    ? platforms.map(([name, count], i) => `<div class="st-rank-row"><span class="n">${i+1}</span><span class="t">${escapeHtml(name)}</span><span class="v">${count} serie${count === 1 ? '' : 's'}</span></div>`).join('')
     : `<p class="sub">Abre algunas fichas de series (sección "Dónde verla") para que aparezcan acá.</p>`;
 
-  const statusData = [['Viendo', watching, 'var(--teal)'], ['Pendientes', pending, 'var(--gold)'], ['Completadas', completed, 'var(--green)'], ['Abandonadas', abandoned, 'var(--danger)']];
-  const maxStatus = Math.max(1, ...statusData.map(x => x[1]));
-  document.getElementById('statusBars').innerHTML = statusData.map(([label, count, color]) => `
-    <div class="bar-row">
-      <div class="bar-label">${label}</div>
-      <div class="bar-track"><div class="bar-fill" style="width:${(count/maxStatus*100)}%;background:${color}"></div></div>
-      <div class="bar-val">${fmt(count)}</div>
-    </div>`).join('');
-
-  // récords
-  const streak = computeStreak();
+  // ---- récords ----
   document.getElementById('recordsBlock').innerHTML = `
     <div class="record-row"><span class="rec-label">Serie más larga completada</span><span class="rec-val">${longest ? `${escapeHtml(longest.title)} (${longest.episodes} eps.)` : '—'}</span></div>
-    <div class="record-row"><span class="rec-label">Racha actual</span><span class="rec-val">${streak} día${streak === 1 ? '' : 's'}</span></div>
-  `;
+    <div class="record-row"><span class="rec-label">Racha actual</span><span class="rec-val">${streak} día${streak === 1 ? '' : 's'}</span></div>`;
 
-  // reparto favorito (a partir de lo que ya se cacheó al abrir cada ficha)
+  // ---- reparto favorito ----
   const castCount = {};
   seriesList.forEach(s => {
     if(!s.tmdbId) return;
@@ -3221,15 +3427,9 @@ function renderStats2(){
     if(!cached) return;
     cached.forEach(name => { castCount[name] = (castCount[name] || 0) + 1; });
   });
-  const castTop = Object.entries(castCount).filter(([,c]) => c > 1).sort((a,b) => b[1]-a[1]).slice(0,6);
-  const maxCast = castTop.length ? castTop[0][1] : 1;
+  const castTop = Object.entries(castCount).filter(([,c]) => c > 1).sort((a,b) => b[1]-a[1]).slice(0,5);
   document.getElementById('castBars').innerHTML = castTop.length
-    ? castTop.map(([name, count]) => `
-        <div class="bar-row">
-          <div class="bar-label">${escapeHtml(name)}</div>
-          <div class="bar-track"><div class="bar-fill" style="width:${(count/maxCast*100)}%;background:var(--green)"></div></div>
-          <div class="bar-val">${count}</div>
-        </div>`).join('')
+    ? castTop.map(([name, count], i) => `<div class="st-rank-row"><span class="n">${i+1}</span><span class="t">${escapeHtml(name)}</span><span class="v">${count} series</span></div>`).join('')
     : `<p class="sub">Todavía no encontré actores repetidos entre tus series. Se completa solo a medida que abres fichas.</p>`;
 }
 
