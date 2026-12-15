@@ -3259,16 +3259,39 @@ async function loadDiscover(){
 }
 const TV_GENRES = {10759:'Acción',16:'Animación',35:'Comedia',80:'Crimen',99:'Documental',18:'Drama',10751:'Familia',10762:'Infantil',9648:'Misterio',10763:'Noticias',10764:'Reality',10765:'Ciencia ficción',10766:'Telenovela',10767:'Talk show',10768:'Política',37:'Western'};
 
+// Recomendaciones visibles: sin las que ya tienes ni las que no se pueden ver en Chile (sin streaming, gratis con avisos ni arriendo)
+function discoverVisible(){
+  return (discoverCache || []).filter(show =>
+    !seriesList.some(s => s.tmdbId === show.id) &&
+    !isStreamingMissingInChile({ tmdbId: show.id }));
+}
+let discoverCheckToken = 0;
+async function checkDiscoverAvailability(){
+  const token = ++discoverCheckToken;
+  const unknown = discoverVisible().slice(0, 40).filter(show => providersCache[show.id] === undefined);
+  if(!unknown.length) return;
+  let hidden = 0, i = 0;
+  const worker = async () => {
+    while(i < unknown.length && token === discoverCheckToken){
+      const show = unknown[i++];
+      await tmdbGetWatchProviders(show.id);
+      if(isStreamingMissingInChile({ tmdbId: show.id })) hidden++;
+    }
+  };
+  await Promise.all([worker(), worker(), worker(), worker()]);
+  if(token === discoverCheckToken && hidden > 0) renderDiscover(true);
+}
+
 function surpriseMe(){
-  const pool = (discoverCache || []).filter(x => !seriesList.some(s => s.tmdbId === x.id));
+  const pool = discoverVisible();
   if(!pool.length){ loadDiscover(); return; }
   openSeriesPreview(pool[Math.floor(Math.random() * pool.length)].id, true);
 }
 
-function renderDiscover(){
+function renderDiscover(skipCheck){
   const container = document.getElementById('discoverContainer');
-  // las que ya tienes en tu bitácora no se recomiendan
-  const visible = (discoverCache || []).filter(show => !seriesList.some(s => s.tmdbId === show.id));
+  const visible = discoverVisible();
+  if(!skipCheck) setTimeout(checkDiscoverAvailability, 0);
   if(visible.length === 0){
     container.innerHTML = `<div class="empty" style="grid-column:1/-1">Sin resultados por ahora.</div>`;
     return;
