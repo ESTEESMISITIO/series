@@ -3267,11 +3267,13 @@ function surpriseMe(){
 
 function renderDiscover(){
   const container = document.getElementById('discoverContainer');
-  if(!discoverCache || discoverCache.length === 0){
+  // las que ya tienes en tu bitácora no se recomiendan
+  const visible = (discoverCache || []).filter(show => !seriesList.some(s => s.tmdbId === show.id));
+  if(visible.length === 0){
     container.innerHTML = `<div class="empty" style="grid-column:1/-1">Sin resultados por ahora.</div>`;
     return;
   }
-  container.innerHTML = discoverCache.slice(0, 30).map(show => {
+  container.innerHTML = visible.slice(0, 30).map(show => {
     const already = seriesList.some(s => s.tmdbId === show.id);
     const saved = isSavedForLater(show.id);
     const poster = show.poster_path ? TMDB_IMG + show.poster_path : '';
