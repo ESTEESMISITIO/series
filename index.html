@@ -47,6 +47,9 @@
   a{color:var(--teal);}
 
   header{margin-bottom:18px;display:flex;justify-content:space-between;align-items:flex-start;gap:12px;}
+  body[data-tab]:not([data-tab="home"]) header .eyebrow, body[data-tab]:not([data-tab="home"]) #pageSub{display:none;}
+  body[data-tab]:not([data-tab="home"]) header{margin-bottom:14px;align-items:center;}
+  body[data-tab]:not([data-tab="home"]) h1{margin:0;font-size:24px;}
   .eyebrow{font-family:'JetBrains Mono',monospace;font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--teal);margin:0 0 6px;}
   h1{font-family:'Bricolage Grotesque',serif;font-size:clamp(26px,5vw,36px);font-weight:700;margin:0 0 6px;letter-spacing:-.01em;}
   .sub{color:var(--muted);font-size:14px;margin:0;}
@@ -336,12 +339,18 @@
   .category-tab[data-cat="pendiente"].active{background:var(--teal);color:#fff;}
   .category-tab[data-cat="completada"].active{background:var(--green);color:#fff;}
   .category-tab[data-cat="abandonada"].active{background:var(--danger);color:#fff;}
+  #categoryTabs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin-bottom:14px;}
+  #categoryTabs .category-tab{flex-direction:column;justify-content:center;gap:0;padding:8px 2px;border-radius:14px;font-family:inherit;min-width:0;}
+  #categoryTabs .cat-num{font-family:'Bricolage Grotesque',serif;font-size:18px;font-weight:700;line-height:1.15;}
+  #categoryTabs .cat-lbl{font-size:10.5px;font-weight:500;max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
   .cat-grid-wrap{display:grid;grid-template-columns:repeat(auto-fill, minmax(100px, 1fr));gap:10px;}
 
   /* ---- Mis Series tab ---- */
-  .toolbar{display:flex;gap:10px;margin:8px 0 14px;flex-wrap:wrap;}
+  .toolbar{display:flex;gap:8px;margin:0 0 12px;flex-wrap:nowrap;align-items:center;}
+  .import-icon-btn{width:44px;height:44px;padding:0;flex-shrink:0;display:flex;align-items:center;justify-content:center;}
+  .import-icon-btn svg{width:18px;height:18px;margin:0;}
   .search-box{flex:1 1 220px;position:relative;}
-  .search-box input{width:100%;background:var(--bg-soft);border:1px solid var(--line);border-radius:8px;padding:12px 38px 12px 38px;color:var(--text);font-size:14px;font-family:inherit;outline:none;}
+  .search-box input{width:100%;background:var(--bg-soft);border:1px solid var(--line);border-radius:999px;padding:12px 38px 12px 38px;color:var(--text);font-size:14px;font-family:inherit;outline:none;}
   .search-clear-btn{
     position:absolute;right:6px;top:50%;transform:translateY(-50%);
     width:26px;height:26px;border-radius:50%;
@@ -943,7 +952,7 @@
   <header>
     <div>
       <p class="eyebrow">// registro personal</p>
-      <h1>Series Tracker</h1>
+      <h1 id="pageTitle">Series Tracker</h1>
       <p class="sub" id="pageSub">Busca series reales, marca episodios y no pierdas nunca en cuál vas.</p>
     </div>
     <div style="display:flex;align-items:center;gap:8px;flex-shrink:0;">
@@ -1145,12 +1154,12 @@ create policy "update own" on public.bitacora for update using (auth.uid() = use
       <div class="autocomplete-wrap" style="flex:1 1 220px;">
         <div class="search-box">
           <svg class="search-icon" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
-          <input id="searchInput" type="text" placeholder="Buscar o agregar una serie..." autocomplete="off">
+          <input id="searchInput" type="text" placeholder="Buscar o agregar serie..." autocomplete="off">
           <button class="search-clear-btn" id="searchClearBtn" style="display:none;" title="Cerrar"><svg viewBox="0 0 24 24"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></button>
         </div>
         <div class="suggestions" id="suggestions"></div>
       </div>
-      <button class="btn btn-ghost" id="toggleImportBtn"><svg class="inline-icon" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>Importar historial</button>
+      <button class="btn btn-ghost import-icon-btn" id="toggleImportBtn" title="Importar historial" aria-label="Importar historial"><svg class="inline-icon" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg></button>
     </div>
 
     <div class="add-form" id="importPanel">
@@ -1351,6 +1360,7 @@ const TMDB_BASE = 'https://api.themoviedb.org/3';
 const TMDB_IMG = 'https://image.tmdb.org/t/p/w154';
 const TMDB_IMG_SM = 'https://image.tmdb.org/t/p/w92';
 
+const PAGE_TITLES = { home: 'Series Tracker', series: 'Mis series', calendar: 'Calendario', discover: 'Descubrir', stats: 'Estadísticas' };
 const PAGE_SUBS = {
   home: 'Tu resumen de hoy.',
   series: 'Busca series reales, marca episodios y no pierdas nunca en cuál vas.',
@@ -1405,6 +1415,8 @@ function switchTab(name){
   document.getElementById('tab-' + name).classList.add('active');
   document.querySelector(`.nav-btn[data-tab="${name}"]`).classList.add('active');
   document.getElementById('pageSub').textContent = PAGE_SUBS[name];
+  document.getElementById('pageTitle').textContent = PAGE_TITLES[name] || 'Series Tracker';
+  document.body.dataset.tab = name;
   window.scrollTo({ top: 0, behavior: 'instant' });
   if(name === 'home') renderDashboard();
   if(name === 'calendar') renderCalendarTab();
@@ -2061,7 +2073,7 @@ function render(){
 
   document.getElementById('categoryTabs').innerHTML = tabsMeta.map(t => `
     <button class="category-tab ${t.key === currentCategory ? 'active' : ''}" data-cat="${t.key}" onclick="setCategory('${t.key}')">
-      <span class="dot"></span>${t.label} (${groups[t.key].length})
+      <span class="cat-num">${groups[t.key].length}</span><span class="cat-lbl">${t.label}</span>
     </button>`).join('');
 
   const items = groups[currentCategory];
@@ -4164,6 +4176,13 @@ function progressColor(status){
   return 'var(--gold)';
 }
 
+// color del texto bajo el póster: el dorado claro de las barras no se lee sobre crema, así que el texto usa uno más oscuro
+function captionColor(status){
+  if(status === 'completada') return 'var(--progress-green)';
+  if(status === 'abandonada') return 'var(--muted)';
+  return '#9A6A12';
+}
+
 function renderPosterCard(s){
   const next = findNext(s);
   const prog = computeProgress(s);
@@ -4194,7 +4213,7 @@ function renderPosterCard(s){
     </div>
     <div class="continue-body">
       <p class="continue-title">${escapeHtml(s.title)}</p>
-      <span class="continue-next" style="color:${progressColor(status)}">${caption}</span>
+      <span class="continue-next" style="color:${captionColor(status)}">${caption}</span>
       ${prog.total ? `<div class="continue-mini-track"><div class="continue-mini-fill" style="width:${pct}%;background:${progressColor(status)}"></div></div>` : ''}
     </div>
   </div>`;
