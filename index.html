@@ -250,6 +250,7 @@
   .dash-next-row{display:flex;gap:12px;align-items:center;}
   .dash-next-poster{width:52px;height:78px;border-radius:8px;object-fit:cover;background:#6a4a8c;flex-shrink:0;}
   .dash-next-text{font-size:13px;color:#FFFBF2;opacity:.85;margin-bottom:6px;}
+  .dash-next-note{font-size:11px;color:#F1B24A;margin:-3px 0 6px;}
   .dash-next-countdown{display:flex;gap:14px;}
   .dash-next-countdown .t-num{font-family:'Bricolage Grotesque',serif;font-size:26px;font-weight:700;line-height:1;color:var(--gold);}
   .dash-next-countdown .t-lbl{font-family:inherit;font-size:11px;text-transform:none;color:#FFFBF2;opacity:.75;}
@@ -754,6 +755,7 @@
   .cal-info{flex:1;min-width:0;}
   .cal-title{font-size:14px;font-weight:600;}
   .cal-ep{font-size:12px;color:var(--muted);margin-top:2px;}
+  .cal-note{font-size:11px;color:#9A6A12;margin-top:3px;}
   .cal-date{font-size:12px;font-weight:600;background:var(--gold);color:#120A1F;border-radius:999px;padding:5px 11px;white-space:nowrap;display:flex;align-items:center;gap:4px;}
   .cal-date svg{width:12px;height:12px;stroke:currentColor;fill:none;stroke-width:2;}
 
@@ -1931,6 +1933,8 @@ function isEpHiddenInChile(s, seasonNumber, epNum, isWatched){
   const daysAgo = Math.round((today - d) / 86400000);
   return daysAgo >= 0 && daysAgo <= CHILE_HIDDEN_DAYS;
 }
+// Aviso para los estrenos: TMDB solo da la fecha original, no la de Chile.
+function chileNote(s){ return isStreamingMissingInChile(s) ? 'fecha original · aún sin plataforma en Chile' : ''; }
 function pendingCounts(s){
   let pending = 0, hidden = 0;
   s.seasons.forEach(se => se.watched.forEach((w, i) => {
@@ -1958,7 +1962,7 @@ async function prefetchChileAvailability(){
   try{
     for(const s of seriesList.slice()){
       if(!s.tmdbId || s.abandoned) continue;
-      if(computeStatus(s) !== 'viendo') continue;
+      if(computeStatus(s) !== 'viendo' && !(s.nextEpisode && s.nextEpisode.air_date)) continue;
       const known = providersCache[s.tmdbId] !== undefined;
       await tmdbGetWatchProviders(s.tmdbId);
       if(!known && providersCache[s.tmdbId] !== undefined) changed = true;
@@ -3030,6 +3034,7 @@ function renderCalendar(){
         <div class="cal-upcoming-info">
           <p class="cal-upcoming-title">${escapeHtml(s.title)}</p>
           <p class="cal-upcoming-ep">T${ep.season_number} · Ep ${ep.episode_number}${ep.name ? ' — ' + escapeHtml(ep.name) : ''}</p>
+          ${chileNote(s) ? `<p class="cal-upcoming-ep" style="opacity:.8;">${chileNote(s)}</p>` : ''}
         </div>
         <div class="cal-upcoming-days">
           <div class="cal-upcoming-days-num">${dayLabel}</div>
@@ -3049,6 +3054,7 @@ function renderCalendar(){
         <div>
           <p class="cal-featured-title">${escapeHtml(s.title)}</p>
           <p class="cal-featured-ep">T${ep.season_number} · Ep ${ep.episode_number}${ep.name ? ' — ' + escapeHtml(ep.name) : ''}</p>
+          ${chileNote(s) ? `<p class="cal-featured-ep" style="opacity:.8;">${chileNote(s)}</p>` : ''}
           <div class="cal-featured-meta">
             <span class="cal-featured-date"><svg class="inline-icon" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>${new Date(ep.air_date + 'T00:00:00').toLocaleDateString('es-CL', { day: 'numeric', month: 'short' })}</span>
             <span class="cal-featured-sep">|</span>
@@ -4328,6 +4334,7 @@ function renderDashboard(){
         ${poster}
         <div>
           <div class="dash-next-text">${escapeHtml(s.title)} · T${ep.season_number}E${ep.episode_number}</div>
+          ${chileNote(s) ? `<div class="dash-next-note">${chileNote(s)}</div>` : ''}
           <div class="dash-next-countdown">
             <div><div class="t-num">${diffDays === 0 ? '¡Hoy!' : diffDays}</div>${diffDays === 0 ? '' : '<div class="t-lbl">días</div>'}</div>
             ${diffDays > 0 ? `<div><div class="t-num">${diffHours}</div><div class="t-lbl">horas</div></div>` : ''}
@@ -4350,6 +4357,7 @@ function renderDashboard(){
         <div class="cal-info">
           <div class="cal-title">${escapeHtml(s.title)}</div>
           <div class="cal-ep">T${ep.season_number} · Ep ${ep.episode_number}${ep.name && !/^episodio\s*\d+$/i.test(ep.name.trim()) ? ' — ' + escapeHtml(ep.name) : ''}</div>
+          ${chileNote(s) ? `<div class="cal-note">${chileNote(s)}</div>` : ''}
         </div>
         <div class="cal-date">${formatRelativeDate(ep.air_date)}</div>
       </div>`;
