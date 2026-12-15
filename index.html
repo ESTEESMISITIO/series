@@ -1911,14 +1911,69 @@ function computeStatus(s){
   return 'viendo';
 }
 const STATUS_LABEL = { viendo: 'Viendo', pendiente: 'Pendiente', completada: 'Completada', sindatos: 'Sin capítulos', abandonada: 'Abandonada' };
+// Episodios que ya se estrenaron afuera (hace poco) pero la serie no tiene dónde verse en Chile:
+// no cuentan como "por ver" hasta que aparezca una plataforma. Usa solo datos ya cacheados.
+const CHILE_HIDDEN_DAYS = 60;
+function isStreamingMissingInChile(s){
+  if(!s.tmdbId) return false;
+  const c = providersCache[s.tmdbId];
+  if(c === undefined) return false; // todavía no sabemos: no ocultamos nada
+  if(!c) return true;
+  return ([...(c.flatrate||[]), ...(c.ads||[]), ...(c.rent||[])].length === 0);
+}
+function isEpHiddenInChile(s, seasonNumber, epNum, isWatched){
+  if(isWatched || !isStreamingMissingInChile(s)) return false;
+  const eps = episodeCache[`${s.tmdbId}:${seasonNumber}`];
+  const info = eps ? eps.find(e => e.n === epNum) : null;
+  if(!info || !info.air_date) return false;
+  const today = new Date(); today.setHours(0,0,0,0);
+  const d = new Date(info.air_date + 'T00:00:00');
+  const daysAgo = Math.round((today - d) / 86400000);
+  return daysAgo >= 0 && daysAgo <= CHILE_HIDDEN_DAYS;
+}
+function pendingCounts(s){
+  let pending = 0, hidden = 0;
+  s.seasons.forEach(se => se.watched.forEach((w, i) => {
+    if(w) return;
+    if(isEpHiddenInChile(s, se.number, i + 1, w)) hidden++; else pending++;
+  }));
+  return { pending, hidden };
+}
 function findNext(s){
   const sortedSeasons = [...s.seasons].sort((a,b) => a.number - b.number);
   for(const se of sortedSeasons){
     for(let i = 0; i < se.watched.length; i++){
-      if(!se.watched[i]) return { season: se.number, episode: i + 1 };
+      if(!se.watched[i] && !isEpHiddenInChile(s, se.number, i + 1, false)) return { season: se.number, episode: i + 1 };
     }
   }
   return null;
+}
+// Si es posible, trae en segundo plano (una sola vez, queda en caché) dónde se ve cada serie en Chile
+// y las fechas de sus episodios, para poder descartar los que aún no están disponibles.
+let chilePrefetchRunning = false;
+async function prefetchChileAvailability(){
+  if(chilePrefetchRunning || !apiKey) return;
+  chilePrefetchRunning = true;
+  let changed = false;
+  try{
+    for(const s of seriesList.slice()){
+      if(!s.tmdbId || s.abandoned) continue;
+      if(computeStatus(s) !== 'viendo') continue;
+      const known = providersCache[s.tmdbId] !== undefined;
+      await tmdbGetWatchProviders(s.tmdbId);
+      if(!known && providersCache[s.tmdbId] !== undefined) changed = true;
+      if(isStreamingMissingInChile(s)){
+        for(const se of s.seasons){
+          if(se.watched.every(Boolean)) continue;
+          const had = !!episodeCache[`${s.tmdbId}:${se.number}`];
+          await fetchSeasonEpisodes(s.tmdbId, se.number);
+          if(!had && episodeCache[`${s.tmdbId}:${se.number}`]) changed = true;
+        }
+      }
+    }
+  }catch(e){}
+  chilePrefetchRunning = false;
+  if(changed){ try{ render(); renderDashboard(); }catch(e){} }
 }
 
 // ---------------- render: Mis Series ----------------
@@ -2088,7 +2143,7 @@ function renderDetail(seriesId){
             ${s.shared ? `<span class="detail-shared-pill"><svg class="inline-icon" viewBox="0 0 24 24" style="stroke:#fff;"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><line x1="8.59" y1="13.51" x2="15.42" y2="17.49"/><line x1="15.41" y1="6.51" x2="8.59" y2="10.49"/></svg>Compartida</span>` : ''}
           </div>
           ${total ? `<div class="progress-track"><div class="progress-fill" style="width:${pct}%;background:${status === 'completada' ? 'var(--progress-green)' : status === 'abandonada' ? 'var(--muted)' : 'var(--gold)'}"></div></div>
-          <p class="detail-progress-line"><strong>${pct}%</strong> visto${total - watched > 0 ? ` · faltan <strong>${total - watched}</strong> episodio${total - watched === 1 ? '' : 's'}` : ''}</p>` : ''}
+          <p class="detail-progress-line"><strong>${pct}%</strong> visto${(() => { const pc = pendingCounts(s); return (pc.pending > 0 ? ` · faltan <strong>${pc.pending}</strong> episodio${pc.pending === 1 ? '' : 's'}` : (pc.hidden > 0 ? ' · estás al día' : '')) + (pc.hidden > 0 ? ` · ${pc.hidden} aún no disponible${pc.hidden === 1 ? '' : 's'} en Chile` : ''); })()}</p>` : ''}
           <div class="detail-actions">
             ${s.tmdbId ? `<button class="detail-action-pill" onclick="syncSeries('${s.id}')"><svg class="inline-icon" viewBox="0 0 24 24"><polyline points="23 4 23 10 17 10"/><polyline points="1 20 1 14 7 14"/><path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10"/><path d="M20.49 15a9 9 0 0 1-14.85 3.36L1 14"/></svg>Actualizar</button>` : ''}
             <button class="detail-action-pill" onclick="toggleShared('${s.id}')">${s.shared
@@ -2188,14 +2243,8 @@ async function renderEpisodeList(s, seasonNumber){
   // intenta traer nombres/fechas reales desde TMDB (cacheado)
   const eps = s.tmdbId ? await fetchSeasonEpisodes(s.tmdbId, seasonNumber) : null;
 
-  // ¿La serie tiene dónde verse en Chile? (dato cacheado de "Dónde verla"). Si TMDB ya respondió
-  // y no hay streaming ni arriendo en Chile, los estrenos recientes de afuera no se marcan como disponibles.
-  let noStreamInChile = false;
-  if(s.tmdbId){
-    const prov = await tmdbGetWatchProviders(s.tmdbId);
-    const known = providersCache[s.tmdbId] !== undefined; // si falló la consulta, no sabemos: no marcamos nada
-    noStreamInChile = known && (!prov || ([...(prov.flatrate||[]), ...(prov.ads||[]), ...(prov.rent||[])].length === 0));
-  }
+  // asegura que el dato de "Dónde verla" (Chile) esté en caché para decidir qué episodios aún no se pueden ver
+  if(s.tmdbId) await tmdbGetWatchProviders(s.tmdbId);
 
   // si el usuario cambió de temporada mientras cargaba, no pisar
   if(openSeriesId !== s.id || activeSeasonBySeries[s.id] !== seasonNumber) return;
@@ -2212,8 +2261,7 @@ async function renderEpisodeList(s, seasonNumber){
       const d = new Date(info.air_date + 'T00:00:00');
       const isFuture = d > today;
       const label = d.toLocaleDateString('es-CL', { day: 'numeric', month: 'short', year: 'numeric' });
-      const daysAgo = Math.round((today - d) / 86400000);
-      const notYetHere = noStreamInChile && !isFuture && !w && daysAgo <= 60;
+      const notYetHere = isEpHiddenInChile(s, seasonNumber, num, w);
       dateHtml = `<div class="ep-date ${isFuture ? 'future' : ''}">${isFuture ? 'Se estrena el ' : ''}${label}${notYetHere ? '<span class="ep-unavail">Aún no disponible en Chile</span>' : ''}</div>`;
     }
 
@@ -3347,7 +3395,7 @@ function renderStats2(){
   let remEps = 0, remMin = 0, almost = null;
   perSeries.forEach(x => {
     if(x.st !== 'viendo' && x.st !== 'pendiente') return;
-    const rem = x.total - x.watched;
+    const rem = pendingCounts(x.s).pending;
     remEps += rem;
     remMin += rem * (x.s.runtime || 40);
     if(x.st === 'viendo' && rem > 0 && (!almost || rem < almost.rem || (rem === almost.rem && x.watched/x.total > almost.pct))){
@@ -4128,7 +4176,7 @@ function renderPosterCard(s){
   if(status === 'completada'){
     statusBadge = `<div class="poster-status-badge done" title="Completa"><svg viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg></div>`;
   } else if(status === 'viendo'){
-    const remaining = prog.total - prog.watched;
+    const remaining = pendingCounts(s).pending;
     if(remaining > 0) statusBadge = `<div class="poster-status-badge count" title="${remaining} episodio${remaining === 1 ? '' : 's'} sin ver">${remaining}</div>`;
   }
 
@@ -4204,10 +4252,10 @@ function renderDashboard(){
   if(topShow){
     const { watched, total } = computeProgress(topShow);
     const pct = total ? Math.round((watched / total) * 100) : 0;
-    const remainingEpisodes = total - watched;
+    const remainingEpisodes = pendingCounts(topShow).pending;
     const avgRuntime = topShow.runtime || 45;
     const remainingMin = remainingEpisodes * avgRuntime;
-    const remainingLabel = remainingMin >= 60 ? `${Math.round(remainingMin/60*10)/10} h restantes` : `${remainingMin} min restantes`;
+    const remainingLabel = remainingEpisodes === 0 ? 'Estás al día' : remainingMin >= 60 ? `${Math.round(remainingMin/60*10)/10} h restantes` : `${remainingMin} min restantes`;
     const next = findNext(topShow);
     heroContainer.innerHTML = `
       <div class="continue-hero" onclick="goToSeries('${topShow.id}')">
@@ -4319,6 +4367,9 @@ refreshKeyStatus();
 if(!apiKey) openProfile();
 loadData();
 setLoginMode('signin');
+// segundo plano: dónde se ve cada serie en Chile (una vez; queda en caché)
+setTimeout(prefetchChileAvailability, 4000);
+setTimeout(prefetchChileAvailability, 15000);
 
 (async function init(){
   const syncAvailable = initSupabaseClient();
