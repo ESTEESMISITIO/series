@@ -617,6 +617,49 @@
   }
   .season-actions .btn{padding:7px 11px;font-size:11.5px;}
 
+
+  /* ---- Ficha de serie (rediseño dic 2026) ---- */
+  .detail-hero{background:#3A1B5A;}
+  .detail-hero-inner{background:linear-gradient(to right,#3A1B5Af2,#3A1B5Ad0)!important;}
+  .detail-actions-row{position:relative;display:flex;gap:6px;padding:0 18px 16px;background:linear-gradient(to right,#3A1B5Af2,#3A1B5Ad0);}
+  .da-btn{flex:1;min-width:0;background:none;border:none;padding:0;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:5px;font-family:inherit;color:#d9c9e8;}
+  .da-ic{width:100%;height:40px;border-radius:999px;background:rgba(255,255,255,.14);display:flex;align-items:center;justify-content:center;color:#fff;}
+  .da-ic svg{width:18px;height:18px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;}
+  .da-lbl{font-size:11px;line-height:1.15;text-align:center;}
+  .da-btn:active .da-ic{filter:brightness(.9);transform:scale(.97);}
+  .da-btn.on-shared .da-ic{background:#B23A7A;}
+  .da-btn.danger .da-ic{background:rgba(143,58,58,.38);color:#f3c9c9;}
+  .detail-genres{font-size:12.5px;}
+  .detail-status-pill,.detail-shared-pill{font-family:inherit!important;font-weight:600!important;font-size:12px!important;border-radius:999px!important;}
+  .detail-progress-line{font-family:inherit!important;font-size:12px!important;color:#d9c9e8!important;}
+  .providers-block{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px;margin-bottom:16px;}
+  .providers-label{font-family:'Bricolage Grotesque',serif!important;font-size:15px!important;text-transform:none!important;letter-spacing:0!important;font-weight:700;color:var(--text)!important;margin-bottom:8px;}
+  .providers-block .providers-label{font-family:inherit!important;font-size:11.5px!important;font-weight:400;color:var(--muted)!important;margin-bottom:6px;}
+  .providers-empty{font-size:13px;color:var(--muted);}
+  .prov-summary{display:flex;align-items:center;gap:8px;width:100%;background:none;border:none;padding:0;cursor:pointer;font-family:inherit;color:var(--text);text-align:left;}
+  .pv-logos{display:flex;gap:6px;flex-shrink:0;}
+  .pv-logo{width:30px;height:30px;border-radius:8px;object-fit:cover;}
+  .prov-name{font-size:13.5px;font-weight:600;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+  .prov-more{margin-left:auto;font-size:12.5px;font-weight:600;color:#9A6A12;white-space:nowrap;}
+  .prov-full{display:none;margin-top:10px;}
+  .providers-block.open .prov-full{display:block;}
+  .pv-tmdb-link{color:var(--muted);text-decoration:underline;margin-left:4px;}
+  .preview-overview.clamp3{display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;}
+  .seasons .season-tab{font-family:inherit;font-size:13px;font-weight:500;padding:7px 14px;border-radius:999px;}
+  .seasons .season-tab.active{background:var(--gold);color:var(--text);border-color:var(--gold);}
+  .seasons .season-tab.add{padding:7px 13px;color:var(--muted);}
+  .season-actions{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:10px;flex-wrap:nowrap;}
+  .sa-count{font-size:12px;color:var(--muted);}
+  .sa-btns{display:flex;align-items:center;gap:8px;white-space:nowrap;}
+  .sa-link{background:none;border:none;padding:4px 0;cursor:pointer;font-family:inherit;font-size:12.5px;font-weight:600;color:#9A6A12;}
+  .sa-link.danger{color:var(--danger);}
+  .sa-sep{color:var(--line);}
+  .ep-list{display:flex;flex-direction:column;gap:6px;}
+  .ep-row{border-radius:14px!important;}
+  .ep-num{font-family:inherit!important;font-size:13px!important;font-weight:600;width:24px!important;text-align:center;}
+  .ep-date{font-family:inherit!important;font-size:11.5px!important;}
+  .ep-loading{font-family:inherit!important;font-size:13px!important;}
+
   .ticket{position:relative;background:var(--card);border-radius:14px;margin-bottom:18px;padding:20px 20px 18px 30px;border:1px solid var(--line);overflow:hidden;}
   .ticket::before{content:"";position:absolute;left:0;top:0;bottom:0;width:14px;background-image: radial-gradient(circle at 0 12px, var(--bg) 6px, transparent 6.5px);background-repeat:repeat-y;background-size:14px 24px;background-position:-4px 0;}
   .ticket-head{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;margin-bottom:10px;}
@@ -2176,7 +2219,7 @@ function renderDetail(seriesId){
       const done = w === se.watched.length && se.watched.length > 0;
       return `<button class="season-tab ${se.number === activeSeason ? 'active' : ''} ${done ? 'done' : ''}" onclick="setActiveSeason('${s.id}', ${se.number})">T${se.number}${done ? ' ✓' : ''}</button>`;
     })
-    .join('') + `<button class="season-tab add" onclick="addSeason('${s.id}')">+ temporada</button>`;
+    .join('') + `<button class="season-tab add" onclick="addSeason('${s.id}')" title="Agregar temporada" aria-label="Agregar temporada">+</button>`;
 
   const backdropHtml = s.backdrop
     ? `<div class="detail-backdrop" style="background-image:url('${s.backdrop}')"></div>` : '';
@@ -2202,22 +2245,18 @@ function renderDetail(seriesId){
           </div>
           ${total ? `<div class="progress-track"><div class="progress-fill" style="width:${pct}%;background:${status === 'completada' ? 'var(--progress-green)' : status === 'abandonada' ? 'var(--muted)' : 'var(--gold)'}"></div></div>
           <p class="detail-progress-line"><strong>${pct}%</strong> visto${(() => { const pc = pendingCounts(s); return (pc.pending > 0 ? ` · faltan <strong>${pc.pending}</strong> episodio${pc.pending === 1 ? '' : 's'}` : (pc.hidden > 0 ? ' · estás al día' : '')) + (pc.hidden > 0 ? ` · ${pc.hidden} aún no disponible${pc.hidden === 1 ? '' : 's'} en Chile` : ''); })()}</p>` : ''}
-          <div class="detail-actions">
-            ${s.tmdbId ? `<button class="detail-action-pill" onclick="syncSeries('${s.id}')"><svg class="inline-icon" viewBox="0 0 24 24"><polyline points="23 4 23 10 17 10"/><polyline points="1 20 1 14 7 14"/><path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10"/><path d="M20.49 15a9 9 0 0 1-14.85 3.36L1 14"/></svg>Actualizar</button>` : ''}
-            <button class="detail-action-pill" onclick="toggleShared('${s.id}')">${s.shared
-              ? '<svg class="inline-icon" viewBox="0 0 24 24"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><line x1="8.59" y1="13.51" x2="15.42" y2="17.49"/><line x1="15.41" y1="6.51" x2="8.59" y2="10.49"/></svg>Dejar de compartir'
-              : `<svg class="inline-icon" viewBox="0 0 24 24"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><line x1="8.59" y1="13.51" x2="15.42" y2="17.49"/><line x1="15.41" y1="6.51" x2="8.59" y2="10.49"/></svg>Compartir${(sharedRow && sharedRow.status === 'accepted') ? ' con ' + escapeHtml(partnerNameFor(sharedRow)) : ''}`}</button>
-            <button class="detail-action-pill" onclick="toggleAbandoned('${s.id}')">${s.abandoned
-              ? '<svg class="inline-icon" viewBox="0 0 24 24"><polyline points="1 4 1 10 7 10"/><path d="M3.51 15a9 9 0 1 0 2.13-9.36L1 10"/></svg>Quitar de abandonadas'
-              : '<svg class="inline-icon" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><line x1="4.93" y1="4.93" x2="19.07" y2="19.07"/></svg>Marcar como abandonada'}</button>
-            <button class="detail-action-pill" onclick="removeSeries('${s.id}')"><svg class="inline-icon" viewBox="0 0 24 24"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M10 11v6"/><path d="M14 11v6"/><path d="M9 6V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"/></svg>Eliminar</button>
-          </div>
         </div>
+      </div>
+      <div class="detail-actions-row">
+        ${s.tmdbId ? `<button class="da-btn" onclick="syncSeries('${s.id}')"><span class="da-ic"><svg viewBox="0 0 24 24"><polyline points="23 4 23 10 17 10"/><polyline points="1 20 1 14 7 14"/><path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10"/><path d="M20.49 15a9 9 0 0 1-14.85 3.36L1 14"/></svg></span><span class="da-lbl">Actualizar</span></button>` : ''}
+        <button class="da-btn ${s.shared ? 'on-shared' : ''}" onclick="toggleShared('${s.id}')" title="${s.shared ? 'Dejar de compartir' : 'Compartir' + ((sharedRow && sharedRow.status === 'accepted') ? ' con ' + escapeHtml(partnerNameFor(sharedRow)) : '')}"><span class="da-ic"><svg viewBox="0 0 24 24"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><line x1="8.59" y1="13.51" x2="15.42" y2="17.49"/><line x1="15.41" y1="6.51" x2="8.59" y2="10.49"/></svg></span><span class="da-lbl">${s.shared ? 'Dejar de compartir' : 'Compartir'}</span></button>
+        <button class="da-btn" onclick="toggleAbandoned('${s.id}')"><span class="da-ic">${s.abandoned ? '<svg viewBox="0 0 24 24"><polyline points="1 4 1 10 7 10"/><path d="M3.51 15a9 9 0 1 0 2.13-9.36L1 10"/></svg>' : '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><line x1="4.93" y1="4.93" x2="19.07" y2="19.07"/></svg>'}</span><span class="da-lbl">${s.abandoned ? 'Quitar de abandonadas' : 'Abandonar'}</span></button>
+        <button class="da-btn danger" onclick="removeSeries('${s.id}')"><span class="da-ic"><svg viewBox="0 0 24 24"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M10 11v6"/><path d="M14 11v6"/><path d="M9 6V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"/></svg></span><span class="da-lbl">Eliminar</span></button>
       </div>
     </div>
     <div class="providers-block" id="providersBlock"></div>
     <div class="preview-block" id="synopsisBlock" style="padding:0 1px 4px;margin-bottom:14px;">
-      ${s.overview ? `<div class="providers-label">Sinopsis</div><p class="preview-overview">${escapeHtml(s.overview)}</p>` : ''}
+      ${s.overview ? `<div class="providers-label">Sinopsis</div><p class="preview-overview clamp3" id="sdOverview">${escapeHtml(s.overview)}</p><button class="pv-more" id="sdMore" style="display:none;" onclick="document.getElementById('sdOverview').classList.remove('clamp3');this.remove();">Ver más</button>` : ''}
     </div>
     <div class="seasons">${seasonsTabsHtml}</div>
     <div class="season-actions" id="seasonActions"></div>
@@ -2226,6 +2265,7 @@ function renderDetail(seriesId){
 
   renderEpisodeList(s, activeSeason);
   renderProviders(s);
+  { const ov = document.getElementById('sdOverview'), mo = document.getElementById('sdMore'); if(ov && mo && ov.scrollHeight > ov.clientHeight + 2) mo.style.display = 'block'; }
   if(s.tmdbId && (!s.overview || !s.firstAirDate)) backfillSeriesMeta(s);
 }
 
@@ -2255,25 +2295,33 @@ async function renderProviders(s){
   const all = data ? [...data.flatrate, ...data.ads] : [];
   if(!data || all.length === 0){
     box.innerHTML = `
-      <div class="providers-label">Dónde verla</div>
-      <div class="providers-empty">No encontré streaming disponible en Chile para esta serie ahora mismo.</div>
+      <div class="providers-label">Dónde verla en Chile</div>
+      <div class="providers-empty">Sin streaming en Chile por ahora.</div>
     `;
     return;
   }
+  const logos = all.slice(0, 3).map(p => `<img class="pv-logo" src="${p.logo}" alt="">`).join('');
+  const extra = all.length - 1;
   const chips = all.map(p => `
     <div class="provider-chip">
       <img class="provider-logo" src="${p.logo}" alt="">
       <span class="provider-name">${escapeHtml(p.name)}</span>
     </div>`).join('');
-  const linkHtml = data.link ? `<a href="${data.link}" target="_blank" rel="noopener" class="providers-empty" style="text-decoration:underline;margin-left:6px;">ver más en TMDB</a>` : '';
+  const linkHtml = data.link ? `<a href="${data.link}" target="_blank" rel="noopener" class="pv-tmdb-link">Ver más en TMDB ↗</a>` : '';
 
   box.innerHTML = `
-    <div class="providers-label">Dónde verla (Chile)</div>
-    <div class="providers-row">${chips}${linkHtml}</div>
-    <div class="providers-empty" style="margin-top:6px;">Datos de disponibilidad cortesía de JustWatch.</div>
+    <div class="providers-label">Dónde verla en Chile</div>
+    <button class="prov-summary" type="button" onclick="document.getElementById('providersBlock').classList.toggle('open')">
+      <span class="pv-logos">${logos}</span>
+      <span class="prov-name">${escapeHtml(all[0].name)}</span>
+      <span class="prov-more">${extra > 0 ? '+' + extra + ' más' : 'Detalles'}</span>
+    </button>
+    <div class="prov-full">
+      <div class="providers-row">${chips}</div>
+      <div class="providers-empty" style="margin-top:8px;">Datos de disponibilidad cortesía de JustWatch. ${linkHtml}</div>
+    </div>
   `;
 }
-
 async function renderEpisodeList(s, seasonNumber){
   const cont = document.getElementById('episodeListContainer');
   const actions = document.getElementById('seasonActions');
@@ -2288,13 +2336,14 @@ async function renderEpisodeList(s, seasonNumber){
 
   const allWatched = season.watched.every(Boolean);
   if(actions){
+    const wCount = season.watched.filter(Boolean).length;
     actions.innerHTML = `
-      <button class="pill-ghost" onclick="toggleWholeSeason('${s.id}', ${seasonNumber})">
-        ${allWatched
-          ? '<svg class="inline-icon" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><line x1="15" y1="9" x2="9" y2="15"/><line x1="9" y1="9" x2="15" y2="15"/></svg>Desmarcar temporada'
-          : '<svg class="inline-icon" viewBox="0 0 24 24"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>Marcar toda la temporada'}
-      </button>
-      <button class="pill-ghost" onclick="removeSeason('${s.id}', ${seasonNumber})"><svg class="inline-icon" viewBox="0 0 24 24"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M10 11v6"/><path d="M14 11v6"/><path d="M9 6V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"/></svg>Eliminar T${seasonNumber}</button>
+      <span class="sa-count">${wCount} de ${season.watched.length} vistos</span>
+      <span class="sa-btns">
+        <button class="sa-link" onclick="toggleWholeSeason('${s.id}', ${seasonNumber})">${allWatched ? 'Desmarcar toda' : 'Marcar toda'}</button>
+        <span class="sa-sep">|</span>
+        <button class="sa-link danger" onclick="removeSeason('${s.id}', ${seasonNumber})">Eliminar T${seasonNumber}</button>
+      </span>
     `;
   }
 
@@ -2320,11 +2369,11 @@ async function renderEpisodeList(s, seasonNumber){
       const isFuture = d > today;
       const label = d.toLocaleDateString('es-CL', { day: 'numeric', month: 'short', year: 'numeric' });
       const notYetHere = isEpHiddenInChile(s, seasonNumber, num, w);
-      dateHtml = `<div class="ep-date ${isFuture ? 'future' : ''}">${isFuture ? 'Se estrena el ' : ''}${label}${notYetHere ? '<span class="ep-unavail">Aún no disponible en Chile</span>' : ''}</div>`;
+      dateHtml = `<div class="ep-date ${isFuture ? 'future' : ''}">${isFuture ? 'Se estrena el ' : ''}${label}${(info.runtime && !isFuture) ? ' · ' + info.runtime + ' min' : ''}${notYetHere ? '<span class="ep-unavail">Aún no disponible en Chile</span>' : ''}</div>`;
     }
 
     return `<div class="ep-row ${w ? 'watched' : ''}" onclick="toggleEpisode('${s.id}', ${seasonNumber}, ${i})">
-      <div class="ep-num">${seasonNumber}x${String(num).padStart(2,'0')}</div>
+      <div class="ep-num">${num}</div>
       <div class="ep-meta">
         <div class="ep-name">${escapeHtml(name)}</div>
         ${dateHtml}
