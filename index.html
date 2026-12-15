@@ -402,7 +402,28 @@
     border-radius:18px 18px 0 0;border:1px solid var(--line);
   }
   @media (min-width:640px){ .preview-sheet{border-radius:18px;max-height:82vh;} }
-  .preview-hero{position:relative;padding:18px;display:flex;gap:14px;}
+  .preview-hero{position:relative;padding:18px;display:flex;gap:14px;background:#3A1B5A;}
+  .preview-hero .preview-title{color:#fff;}
+  .preview-hero .preview-meta{color:#d9c9e8;}
+  .preview-hero .preview-close{background:rgba(255,255,255,.14);border-color:transparent;color:#fff;}
+  .preview-hero .preview-close svg{stroke:#fff;}
+  .pv-pills{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px;}
+  .pv-pill{border-radius:999px;padding:4px 10px;font-size:12px;font-weight:600;}
+  .pv-pill.gold{background:var(--gold);color:#120A1F;}
+  .pv-pill.soft{background:rgba(255,255,255,.16);color:#fff;font-weight:500;}
+  .pv-dates{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-bottom:16px;}
+  .pv-date{background:var(--bg-soft);border-radius:14px;padding:10px 12px;}
+  .pv-date span{display:block;font-size:11.5px;color:var(--muted);}
+  .pv-date strong{display:block;font-size:14px;font-weight:600;margin-top:2px;}
+  .preview-overview.clamp{display:-webkit-box;-webkit-line-clamp:4;-webkit-box-orient:vertical;overflow:hidden;}
+  .pv-more{background:none;border:none;padding:4px 0 0;font:inherit;font-size:12.5px;font-weight:600;color:#9A6A12;cursor:pointer;}
+  .pv-cast{display:flex;gap:6px;flex-wrap:wrap;}
+  .pv-cast span{background:var(--bg-soft);border-radius:999px;padding:6px 12px;font-size:12.5px;}
+  .pv-noprov{border:1px dashed var(--line);border-radius:14px;padding:12px;font-size:13px;color:var(--muted);width:100%;}
+  .preview-actions{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;}
+  .preview-actions .btn-primary{grid-column:1/-1;padding:13px;}
+  .preview-actions .btn-ghost{padding:11px 8px;font-size:13px;}
+  .pv-tmdb{grid-column:1/-1;text-align:center;font-size:12px;color:var(--muted);text-decoration:none;padding-top:4px;}
   .preview-backdrop{position:absolute;inset:0;background-size:cover;background-position:center top;opacity:.16;border-radius:18px 18px 0 0;}
   .preview-poster{width:96px;height:144px;border-radius:8px;object-fit:cover;background:var(--bg-soft);flex-shrink:0;position:relative;}
   .preview-info{position:relative;flex:1;min-width:0;}
@@ -2390,7 +2411,10 @@ function quickManualAdd(title){
 }
 
 // ---------------- vista previa de serie nueva ----------------
-async function openSeriesPreview(tmdbId){
+const STATUS_ES = {'Ended':'Finalizada','Canceled':'Cancelada','Returning Series':'En emisión','In Production':'En producción','Planned':'Planeada','Pilot':'Piloto'};
+
+async function openSeriesPreview(tmdbId, fromSurprise){
+  window._previewFromSurprise = !!fromSurprise;
   closeSuggestions();
   const overlay = document.getElementById('previewOverlay');
   const sheet = document.getElementById('previewSheet');
@@ -2421,60 +2445,65 @@ async function openSeriesPreview(tmdbId){
 
   function formatFullDate(d){
     if(!d) return '';
-    return new Date(d + 'T00:00:00').toLocaleDateString('es-CL', { day: 'numeric', month: 'long', year: 'numeric' });
+    return new Date(d + 'T00:00:00').toLocaleDateString('es-CL', { day: 'numeric', month: 'short', year: 'numeric' }).replace(/\./g, '');
   }
-  const premiereText = details.first_air_date ? `Estrenó el ${formatFullDate(details.first_air_date)}` : '';
+  const premiereText = details.first_air_date ? formatFullDate(details.first_air_date) : '';
   const endedStates = ['Ended', 'Canceled'];
-  const endedText = (endedStates.includes(details.status) && details.last_air_date)
-    ? `Dejó de emitirse el ${formatFullDate(details.last_air_date)}`
-    : '';
+  const endedText = (endedStates.includes(details.status) && details.last_air_date) ? formatFullDate(details.last_air_date) : '';
+  const statusEs = STATUS_ES[details.status] || '';
 
   const castHtml = (cast && cast.length)
-    ? escapeHtml(cast.join(', '))
-    : '<span style="color:var(--muted);">No encontré el reparto.</span>';
+    ? `<div class="pv-cast">${cast.slice(0, 8).map(n => `<span>${escapeHtml(n)}</span>`).join('')}</div>`
+    : '<span style="color:var(--muted);font-size:13px;">No encontré el reparto.</span>';
 
   const provList = providers ? [...providers.flatrate, ...providers.ads] : [];
   const providersHtml = provList.length
     ? provList.map(p => `<div class="provider-chip"><img class="provider-logo" src="${p.logo}" alt=""><span class="provider-name">${escapeHtml(p.name)}</span></div>`).join('')
-    : '<span style="color:var(--muted);font-size:12.5px;">No encontré dónde verla en Chile ahora mismo.</span>';
+    : '<div class="pv-noprov">Sin plataformas en Chile por ahora.</div>';
 
   sheet.innerHTML = `
     <div class="preview-hero">
-      ${backdrop ? `<div class="preview-backdrop" style="background-image:url('${backdrop}')"></div>` : ''}
       <button class="icon-btn preview-close" onclick="closeSeriesPreview()"><svg viewBox="0 0 24 24"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></button>
       ${poster ? `<img class="preview-poster" src="${poster}" alt="">` : `<div class="preview-poster"></div>`}
       <div class="preview-info">
         <p class="preview-title">${escapeHtml(details.name)}</p>
         <p class="preview-meta">${escapeHtml([year, genres].filter(Boolean).join(' · '))}</p>
-        <p class="preview-meta">${seasonCount} temporada${seasonCount === 1 ? '' : 's'}${episodeCount ? ` · ${episodeCount} episodios` : ''} · ${escapeHtml(details.status || '')}</p>
-        ${rating !== null ? `<span class="status-badge pendiente" style="margin-top:2px;"><span class="dot"></span>★ ${rating}% de aprobación</span>` : ''}
+        <p class="preview-meta" style="margin-bottom:0;">${seasonCount} temporada${seasonCount === 1 ? '' : 's'}${episodeCount ? ` · ${episodeCount} episodios` : ''}</p>
+        <div class="pv-pills">
+          ${rating !== null ? `<span class="pv-pill gold">★ ${rating}% de aprobación</span>` : ''}
+          ${statusEs ? `<span class="pv-pill soft">${statusEs}</span>` : ''}
+        </div>
       </div>
     </div>
     <div class="preview-body">
-      ${(premiereText || endedText) ? `<div class="preview-block">
-        <div class="preview-block-label">Fechas</div>
-        <p class="preview-meta" style="font-size:12.5px;">${[premiereText, endedText].filter(Boolean).join(' · ')}</p>
-      </div>` : ''}
+      ${(premiereText || endedText) ? `<div class="pv-dates" style="margin-top:16px;">
+        ${premiereText ? `<div class="pv-date"><span>Estrenó</span><strong>${premiereText}</strong></div>` : ''}
+        ${endedText ? `<div class="pv-date"><span>Terminó</span><strong>${endedText}</strong></div>` : ''}
+      </div>` : '<div style="height:16px;"></div>'}
       <div class="preview-block">
         <div class="preview-block-label">Sinopsis</div>
-        <p class="preview-overview">${escapeHtml(details.overview || 'Sin descripción disponible.')}</p>
+        <p class="preview-overview clamp" id="pvOverview">${escapeHtml(details.overview || 'Sin descripción disponible.')}</p>
+        <button class="pv-more" id="pvMore" style="display:none;" onclick="document.getElementById('pvOverview').classList.remove('clamp');this.remove();">Ver más</button>
       </div>
       <div class="preview-block">
         <div class="preview-block-label">Reparto</div>
-        <p class="preview-cast">${castHtml}</p>
+        ${castHtml}
       </div>
       <div class="preview-block">
-        <div class="preview-block-label">Dónde verla (Chile)</div>
+        <div class="preview-block-label">Dónde verla en Chile</div>
         <div class="providers-row">${providersHtml}</div>
       </div>
     </div>
     <div class="preview-actions">
       <button class="btn btn-primary" onclick="confirmAddFromPreview(${details.id})">+ Agregar a mi bitácora</button>
       <button class="btn btn-ghost" id="previewSaveLaterBtn" onclick="toggleSaveLaterFromPreview(${details.id})">${isSavedForLater(details.id) ? '✓ Guardada para después' : 'Guardar para después'}</button>
-      <a class="btn btn-ghost" href="https://www.themoviedb.org/tv/${details.id}" target="_blank" rel="noopener">Ver más en TMDB</a>
+      ${window._previewFromSurprise ? `<button class="btn btn-ghost" onclick="surpriseMe()">Otra al azar</button>` : ''}
+      <a class="pv-tmdb" href="https://www.themoviedb.org/tv/${details.id}" target="_blank" rel="noopener">Ver más en TMDB ↗</a>
     </div>
   `;
   window._previewDetails = details;
+  const ov = document.getElementById('pvOverview'), more = document.getElementById('pvMore');
+  if(ov && more && ov.scrollHeight > ov.clientHeight + 2) more.style.display = 'block';
 }
 function toggleSaveLaterFromPreview(tmdbId){
   const details = window._previewDetails;
@@ -3233,7 +3262,7 @@ const TV_GENRES = {10759:'Acción',16:'Animación',35:'Comedia',80:'Crimen',99:'
 function surpriseMe(){
   const pool = (discoverCache || []).filter(x => !seriesList.some(s => s.tmdbId === x.id));
   if(!pool.length){ loadDiscover(); return; }
-  openSeriesPreview(pool[Math.floor(Math.random() * pool.length)].id);
+  openSeriesPreview(pool[Math.floor(Math.random() * pool.length)].id, true);
 }
 
 function renderDiscover(){
