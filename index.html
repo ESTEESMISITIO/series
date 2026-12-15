@@ -3259,11 +3259,18 @@ async function loadDiscover(){
 }
 const TV_GENRES = {10759:'Acción',16:'Animación',35:'Comedia',80:'Crimen',99:'Documental',18:'Drama',10751:'Familia',10762:'Infantil',9648:'Misterio',10763:'Noticias',10764:'Reality',10765:'Ciencia ficción',10766:'Telenovela',10767:'Talk show',10768:'Política',37:'Western'};
 
-// Recomendaciones visibles: sin las que ya tienes ni las que no se pueden ver en Chile (sin streaming, gratis con avisos ni arriendo)
+// Recomendaciones visibles: sin las que ya tienes ni las que no tienen streaming en Chile
+// Aquí solo cuenta el streaming (suscripción o gratis con avisos); el arriendo no.
+function noStreamingInChile(tmdbId){
+  const c = providersCache[tmdbId];
+  if(c === undefined) return false; // aún no lo sabemos: se muestra
+  if(!c) return true;
+  return ([...(c.flatrate || []), ...(c.ads || [])].length === 0);
+}
 function discoverVisible(){
   return (discoverCache || []).filter(show =>
     !seriesList.some(s => s.tmdbId === show.id) &&
-    !isStreamingMissingInChile({ tmdbId: show.id }));
+    !noStreamingInChile(show.id));
 }
 let discoverCheckToken = 0;
 async function checkDiscoverAvailability(){
@@ -3275,7 +3282,7 @@ async function checkDiscoverAvailability(){
     while(i < unknown.length && token === discoverCheckToken){
       const show = unknown[i++];
       await tmdbGetWatchProviders(show.id);
-      if(isStreamingMissingInChile({ tmdbId: show.id })) hidden++;
+      if(noStreamingInChile(show.id)) hidden++;
     }
   };
   await Promise.all([worker(), worker(), worker(), worker()]);
