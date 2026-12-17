@@ -443,6 +443,9 @@
   .sugg-title{font-size:14px;color:var(--text);display:block;}
   .sugg-meta{font-family:'JetBrains Mono',monospace;font-size:11px;color:var(--muted);}
 
+  .disc-sk{border-radius:14px;background:var(--bg-soft);aspect-ratio:2/3;opacity:.7;}
+  .disc-sk-line{height:10px;border-radius:6px;background:var(--bg-soft);margin-top:8px;width:70%;opacity:.7;}
+  .saved-hint{font-size:13px;color:var(--muted);line-height:1.4;flex:1;min-width:0;}
   .empty{text-align:center;padding:60px 20px;color:var(--muted);border:1px dashed var(--line);border-radius:14px;}
   .empty strong{color:var(--text);display:block;margin-bottom:6px;font-size:16px;}
 
@@ -3329,7 +3332,7 @@ async function loadDiscover(){
     return;
   }
 
-  container.innerHTML = `<div class="empty" style="grid-column:1/-1">Buscando...</div>`;
+  container.innerHTML = [0,1,2,3].map(() => `<div><div class="disc-sk"></div><div class="disc-sk-line"></div></div>`).join('');
   const subtitleEl = document.getElementById('discoverSubtitle');
 
   if(discoverTab === 'foryou'){
@@ -3406,7 +3409,7 @@ function renderDiscover(skipCheck){
   const visible = discoverVisible();
   if(!skipCheck) setTimeout(checkDiscoverAvailability, 0);
   if(visible.length === 0){
-    container.innerHTML = `<div class="empty" style="grid-column:1/-1">Sin resultados por ahora.</div>`;
+    container.innerHTML = `<div class="empty" style="grid-column:1/-1"><strong>No quedan recomendaciones por ahora</strong>Ya tienes las que había o no están en streaming en Chile.<div style="margin-top:14px;"><button class="btn" type="button" onclick="${discoverTab === 'popular' ? "document.getElementById('refreshDiscoverBtn').click()" : `setDiscoverTab('popular')`}">${discoverTab === 'popular' ? 'Actualizar' : 'Ver populares'}</button></div></div>`;
     return;
   }
   container.innerHTML = visible.slice(0, 30).map(show => {
@@ -3459,7 +3462,7 @@ function renderSavedForLater(){
       <button class="saved-x" onclick="event.stopPropagation(); removeFromSavedForLater(${item.tmdbId})" title="Quitar" aria-label="Quitar"><svg viewBox="0 0 24 24"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></button>
     </div>`).join('');
   box.innerHTML = `
-    <div class="saved-strip">${chips}<button class="saved-add-chip" onclick="toggleSavedSearch()" aria-label="Agregar serie">+</button></div>
+    <div class="saved-strip">${chips}<button class="saved-add-chip" onclick="toggleSavedSearch()" aria-label="Agregar serie">+</button>${savedForLater.length ? '' : '<div class="saved-hint">Guarda series para verlas después. Toca + o usa "Guardar para después" en cualquier ficha.</div>'}</div>
     <div id="savedSearchBox" style="display:none;margin:10px 0 18px;">
       <div class="autocomplete-wrap" style="position:relative;">
         <input id="savedSearchInput" type="text" placeholder="Busca una serie para guardar..." autocomplete="off" style="width:100%;background:var(--bg-soft);border:1px solid var(--line);border-radius:8px;padding:11px 14px;font-family:inherit;font-size:14px;color:var(--text);">
