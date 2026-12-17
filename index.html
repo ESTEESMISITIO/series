@@ -942,8 +942,7 @@
 
   /* ---- Stats tab (rediseño: cabecera oscura + secciones livianas) ---- */
   .st-hero{background:#3A1B5A;color:#FFFBF2;border-radius:18px;padding:18px 16px 20px;margin-bottom:18px;}
-  .st-hero .st-eyebrow{font-family:'JetBrains Mono',monospace;font-size:11px;letter-spacing:.08em;text-transform:uppercase;opacity:.7;}
-  .st-hero .st-hours-row{display:flex;align-items:baseline;gap:6px;margin:4px 0 4px;flex-wrap:wrap;}
+  .st-hero .st-hours-row{display:flex;align-items:baseline;gap:6px;margin:0 0 4px;flex-wrap:wrap;}
   .st-hero .st-hours{font-family:'Bricolage Grotesque',serif;font-size:44px;font-weight:700;line-height:1;}
   .st-hero .st-hours-unit{font-size:16px;opacity:.8;}
   .st-hero .st-streak{margin-left:auto;background:var(--gold);color:#120A1F;border-radius:999px;padding:4px 11px;font-size:12px;font-weight:600;}
@@ -957,9 +956,30 @@
   .st-top-item:first-child .st-top-rank{background:var(--gold);}
   .st-top-name{font-size:11px;margin-top:5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
   .st-top-hrs{font-size:10px;opacity:.7;}
-  .st-section{padding:4px 2px 18px;margin-bottom:16px;border-bottom:1px solid var(--line);}
-  .st-section:last-of-type{border-bottom:none;}
-  .st-section h3{font-family:'Bricolage Grotesque',serif;font-size:15px;margin:0 0 12px;}
+  .st-section{background:var(--card);border:1px solid var(--line);border-radius:var(--r-lg);padding:14px;margin-bottom:14px;}
+  .st-section h3{font-family:'Bricolage Grotesque',serif;font-size:17px;font-weight:700;margin:0 0 12px;}
+  .st-sub-h{font-size:13px;font-weight:600;margin-bottom:8px;}
+  .st-account-row{display:flex;align-items:center;justify-content:space-between;gap:10px;width:100%;text-align:left;background:var(--card);border:1px solid var(--line);border-radius:var(--r-lg);padding:14px;color:var(--text);font:inherit;cursor:pointer;margin-bottom:8px;}
+  .st-account-row b{display:block;font-family:'Bricolage Grotesque',serif;font-size:15px;}
+  .st-account-row small{color:var(--muted);font-size:12px;}
+  .st-bar-row{margin-bottom:10px;}
+  .st-bar-row:last-child{margin-bottom:0;}
+  .st-bar-row .top{display:flex;justify-content:space-between;gap:8px;font-size:13px;margin-bottom:4px;}
+  .st-bar-row .top span:last-child{color:var(--muted);flex-shrink:0;}
+  .st-bar-row .bar{height:8px;border-radius:99px;background:var(--bg-soft);overflow:hidden;}
+  .st-bar-row .bar i{display:block;height:100%;border-radius:99px;background:var(--teal);}
+  .st-hab{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;}
+  .st-hab .k-num{font-family:'Bricolage Grotesque',serif;font-size:20px;font-weight:700;line-height:1.15;}
+  .st-hab .k-lbl{font-size:11px;color:var(--muted);}
+  .st-hab .k-note{font-size:11px;color:var(--muted);}
+  .st-cast-row{display:flex;align-items:center;gap:12px;padding:8px 0;}
+  .st-cast-av{position:relative;width:48px;height:48px;border-radius:50%;background:#6a4a8c;color:#fff;display:flex;align-items:center;justify-content:center;font-weight:600;font-size:15px;flex-shrink:0;overflow:hidden;}
+  .st-cast-av img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;}
+  .st-cast-tx{flex:1;min-width:0;}
+  .st-cast-tx b{display:block;font-size:14px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+  .st-cast-tx span{display:block;font-size:12px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+  .st-cast-n{background:var(--gold);color:#120A1F;border-radius:99px;padding:5px 11px;font-size:12.5px;font-weight:600;white-space:nowrap;}
+  .st-more{background:none;border:none;color:#9A6A12;font:inherit;font-size:12.5px;font-weight:600;padding:6px 0 0;cursor:pointer;}
   .st-grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px 12px;}
   .st-kpi .k-lbl{font-size:11px;color:var(--muted);}
   .st-kpi .k-num{font-family:'Bricolage Grotesque',serif;font-size:24px;font-weight:700;line-height:1.15;}
@@ -979,11 +999,12 @@
   .st-almost .tx b{display:block;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
   .st-almost .tx span{color:var(--muted);}
   .st-almost .pct{background:var(--gold);border-radius:99px;padding:3px 9px;font-size:11px;font-weight:600;color:#120A1F;}
-  .st-dec{display:flex;align-items:flex-end;gap:6px;height:56px;}
-  .st-dec div{flex:1;max-width:56px;background:var(--line);border-radius:3px;min-height:3px;}
-  .st-dec div.top{background:var(--teal);}
-  .st-dec-lbl{display:flex;gap:6px;font-family:'JetBrains Mono',monospace;font-size:10px;color:var(--muted);margin-top:4px;}
-  .st-dec-lbl span{flex:1;text-align:center;}
+  .st-dec{display:flex;align-items:flex-end;gap:8px;height:84px;}
+  .st-dec .c{flex:1;max-width:64px;height:100%;display:flex;flex-direction:column;justify-content:flex-end;align-items:stretch;gap:4px;}
+  .st-dec .c i{display:block;background:var(--line);border-radius:4px;min-height:3px;}
+  .st-dec .c.top i{background:var(--teal);}
+  .st-dec .c span{font-size:11px;color:var(--muted);text-align:center;}
+  .st-dec .c.top span{color:var(--teal);font-weight:700;}
   .st-sub-lbl{font-size:12px;color:var(--muted);margin-bottom:6px;}
   .st-rank-row{display:flex;align-items:center;gap:10px;padding:9px 0;border-bottom:1px solid var(--line);font-size:13px;}
   .st-rank-row:last-child{border-bottom:none;}
@@ -1343,46 +1364,38 @@ create policy "update own" on public.bitacora for update using (auth.uid() = use
   <section class="tab-section" id="tab-stats">
     <div class="st-hero" id="statsHero"></div>
     <div class="st-section">
-      <h3>Últimos 14 días</h3>
+      <h3>Tu actividad</h3>
+      <div class="st-sub-h">Últimos 14 días</div>
       <div id="activityChart"></div>
-    </div>
-    <div class="st-section">
-      <h3>Series por estado</h3>
+      <div class="st-sub-h" style="margin-top:16px;">Series por estado</div>
       <div id="statusBars"></div>
     </div>
     <div class="st-section" id="stLogrosSec">
-      <h3>Logros</h3>
+      <h3>Logros y récords</h3>
       <div id="stLogros"></div>
     </div>
     <div class="st-section" id="stFaltaSec">
       <h3>Lo que te falta</h3>
       <div id="stFalta"></div>
     </div>
-    <div class="st-section" id="stGustosSec">
-      <h3>Gustos y compartidas</h3>
-      <div id="stGustos"></div>
+    <div class="st-section" id="stHabSec">
+      <h3>Tus hábitos</h3>
+      <div id="stHabitos"></div>
     </div>
     <div class="st-section">
-      <h3>Géneros favoritos</h3>
+      <h3>Tus gustos</h3>
+      <div id="stGustosSec"><div id="stGustos"></div></div>
+      <div class="st-sub-h" style="margin-top:16px;">Géneros</div>
       <div id="genreBars"></div>
-    </div>
-    <div class="st-section">
-      <h3>Plataformas favoritas</h3>
+      <div class="st-sub-h" style="margin-top:16px;">Plataformas</div>
       <div id="platformBars"></div>
-    </div>
-    <div class="st-section">
-      <h3>Récords</h3>
-      <div id="recordsBlock"></div>
-    </div>
-    <div class="st-section">
-      <h3>Reparto favorito</h3>
+      <div class="st-sub-h" style="margin-top:16px;">Reparto favorito</div>
       <div id="castBars"></div>
     </div>
-    <div class="st-section st-account">
-      <h3>Cuenta</h3>
-      <p class="sub" style="margin:0 0 10px;">Perfil, sincronización en la nube y configuración.</p>
-      <button class="detail-action-pill" type="button" onclick="openProfile()">Abrir perfil y configuración</button>
-    </div>
+    <button class="st-account-row" type="button" onclick="openProfile()">
+      <span><b>Cuenta</b><small>Perfil, sincronización en la nube y configuración</small></span>
+      <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg>
+    </button>
   </section>
 
   <footer>
@@ -1582,18 +1595,46 @@ let castCache = {};
 try{ castCache = JSON.parse(localStorage.getItem(CAST_CACHE_KEY) || '{}'); }catch(e){ castCache = {}; }
 function saveCastCache(){ try{ localStorage.setItem(CAST_CACHE_KEY, JSON.stringify(castCache)); }catch(e){} }
 
+const CAST_FULL_KEY = 'cast-full';
+let castFull = {};
+try{ castFull = JSON.parse(localStorage.getItem(CAST_FULL_KEY) || '{}'); }catch(e){ castFull = {}; }
+function saveCastFull(){ try{ localStorage.setItem(CAST_FULL_KEY, JSON.stringify(castFull)); }catch(e){} }
 async function tmdbGetCredits(tmdbId){
-  if(castCache[tmdbId] !== undefined) return castCache[tmdbId];
+  if(castCache[tmdbId] !== undefined && castFull[tmdbId] !== undefined) return castCache[tmdbId];
   const { url, opts } = tmdbAuthed(`${TMDB_BASE}/tv/${tmdbId}/credits?language=es-ES`);
   try{
     const res = await fetch(url, opts);
     if(!res.ok) return null;
     const data = await res.json();
-    const names = (data.cast || []).slice(0, 6).map(c => c.name);
+    const top = (data.cast || []).slice(0, 6);
+    const names = top.map(c => c.name);
     castCache[tmdbId] = names;
-    saveCastCache();
+    castFull[tmdbId] = top.map(c => ({ id: c.id, name: c.name, p: c.profile_path || '' }));
+    saveCastCache(); saveCastFull();
     return names;
   }catch(e){ return null; }
+}
+// Completa en segundo plano las fotos del reparto de las series que aún no las tienen.
+let castBackfillRunning = false;
+const castTried = new Set();
+async function backfillCastPhotos(){
+  if(castBackfillRunning) return;
+  const todo = seriesList.filter(sr => sr.tmdbId && castFull[sr.tmdbId] === undefined && !castTried.has(sr.tmdbId));
+  if(!todo.length) return;
+  castBackfillRunning = true;
+  let done = 0;
+  const queue = todo.slice();
+  const worker = async () => {
+    while(queue.length){
+      const sr = queue.shift();
+      castTried.add(sr.tmdbId);
+      await tmdbGetCredits(sr.tmdbId);
+      done++;
+    }
+  };
+  await Promise.all([worker(), worker(), worker()]);
+  castBackfillRunning = false;
+  if(done && document.body.dataset.tab === 'stats') renderStats2();
 }
 
 async function tmdbGetWatchProviders(tmdbId){
@@ -3519,9 +3560,8 @@ function renderStats2(){
   // ---- cabecera oscura + top 3 por tiempo visto ----
   const top3 = perSeries.filter(x => x.mins > 0).sort((a,b) => b.mins - a.mins).slice(0,3);
   document.getElementById('statsHero').innerHTML = `
-    <div class="st-eyebrow">Tu tiempo viendo</div>
     <div class="st-hours-row">
-      <span class="st-hours">${fmt(totalHours)}</span><span class="st-hours-unit">horas</span>
+      <span class="st-hours">${fmt(totalHours)}</span><span class="st-hours-unit">horas viendo</span>
       ${streak > 0 ? `<span class="st-streak">Racha ${streak} día${streak === 1 ? '' : 's'}</span>` : ''}
     </div>
     <div class="st-sub">${fmt(watchedEpisodes)} episodios en ${fmt(seriesList.length)} serie${seriesList.length === 1 ? '' : 's'}</div>
@@ -3614,14 +3654,54 @@ function renderStats2(){
   }
   const kpi = (lbl, num, unit, note, good) => `
     <div class="st-kpi"><div class="k-lbl">${lbl}</div><div class="k-num">${num}${unit ? ` <small>${unit}</small>` : ''}</div>${note ? `<div class="k-note ${good ? 'good' : ''}">${escapeHtml(note)}</div>` : ''}</div>`;
+  // racha más larga (días con actividad: marcas con hora + registro reciente)
+  const dayKeys = new Set(Object.keys(dayCounts));
+  activityLog.forEach(e => dayKeys.add(dayString(e.ts)));
+  let bestStreak = 0, run = 0, prevT = null;
+  Array.from(dayKeys).sort().forEach(k => {
+    const [yy,mm,dd] = k.split('-').map(Number);
+    const t = new Date(yy, mm-1, dd, 12).getTime();
+    run = (prevT !== null && Math.round((t - prevT) / DAY) === 1) ? run + 1 : 1;
+    prevT = t;
+    if(run > bestStreak) bestStreak = run;
+  });
+  bestStreak = Math.max(bestStreak, streak);
   const logrosEl = document.getElementById('stLogros');
   logrosEl.innerHTML = `<div class="st-grid2">
     ${kpi('Maratón récord', marathon ? fmt(marathon.total) : '—', marathon ? 'episodios' : '', marathonNote)}
+    ${kpi('Serie más larga', longest ? fmt(longest.episodes) : '—', longest ? 'episodios' : '', longest ? longest.title : 'sin completadas aún')}
+    ${kpi('Racha actual', fmt(streak), streak === 1 ? 'día' : 'días', bestStreak > streak ? `Tu récord: ${bestStreak} días` : (streak > 0 ? 'Es tu mejor racha' : ''), streak > 0 && bestStreak <= streak)}
+    ${kpi('Racha más larga', fmt(bestStreak), bestStreak === 1 ? 'día' : 'días', 'seguidos viendo')}
     ${kpi('Terminadas este año', fmt(finishedYear), '', finishedMonth ? `${finishedMonth} este mes` : 'ninguna este mes', finishedMonth > 0)}
-    ${kpi('Demoras en terminar una', avgDur !== null ? fmt(avgDur) : '—', avgDur !== null ? 'días' : '', avgDur !== null ? 'en promedio' : 'sin datos aún')}
     ${kpi('La más rápida', fastest ? fmt(fastest.days) : '—', fastest ? (fastest.days === 1 ? 'día' : 'días') : '', fastest ? fastest.title : 'sin datos aún')}
   </div>
-  <p class="st-falta-txt" style="margin:12px 0 0;">Maratón y tiempos usan solo lo que marcaste en tiempo real; lo cargado como "ya lo vi" no tiene fecha.</p>`;
+  <p class="st-falta-txt" style="margin:12px 0 0;">Maratón, rachas y tiempos usan solo lo que marcaste en tiempo real; lo cargado como "ya lo vi" no tiene fecha.</p>`;
+
+  // ---- hábitos (a partir de marcas con hora real) ----
+  const stamps = [];
+  seriesList.forEach(sr => sr.seasons.forEach(se => (se.touchedAt || []).forEach((ts, i) => { if(ts && se.watched[i]) stamps.push(ts); })));
+  const habEl = document.getElementById('stHabitos');
+  if(stamps.length < 10){
+    habEl.innerHTML = `<p class="st-falta-txt" style="margin:0;">Cuando lleves unos días marcando episodios, te muestro cuándo ves más.</p>`;
+  } else {
+    const wd = [0,0,0,0,0,0,0], part = { 'Mañana':0, 'Tarde':0, 'Noche':0, 'Madrugada':0 };
+    stamps.forEach(ts => {
+      const d = new Date(ts); wd[d.getDay()]++;
+      const h = d.getHours();
+      part[h < 6 ? 'Madrugada' : h < 12 ? 'Mañana' : h < 19 ? 'Tarde' : 'Noche']++;
+    });
+    const WD = ['domingos','lunes','martes','miércoles','jueves','viernes','sábados'];
+    const wdTop = wd.indexOf(Math.max(...wd));
+    const partTop = Object.entries(part).sort((a,b) => b[1]-a[1])[0];
+    const PARTRNG = { 'Mañana':'6 a 12 h', 'Tarde':'12 a 19 h', 'Noche':'19 a 24 h', 'Madrugada':'0 a 6 h' };
+    const activeDays = new Set(stamps.map(ts => dayString(ts))).size;
+    const avgDay = Math.round(stamps.length / activeDays * 10) / 10;
+    habEl.innerHTML = `<div class="st-hab">
+      <div><div class="k-lbl">Día favorito</div><div class="k-num">${WD[wdTop].charAt(0).toUpperCase() + WD[wdTop].slice(1)}</div><div class="k-note">${Math.round(wd[wdTop]/stamps.length*100)}% de tus episodios</div></div>
+      <div><div class="k-lbl">Momento</div><div class="k-num">${partTop[0]}</div><div class="k-note">${PARTRNG[partTop[0]]}</div></div>
+      <div><div class="k-lbl">Por día activo</div><div class="k-num">${String(avgDay).replace('.', ',')}</div><div class="k-note">episodios</div></div>
+    </div>`;
+  }
 
   // ---- lo que te falta ----
   let remEps = 0, remMin = 0, almost = null;
@@ -3678,23 +3758,26 @@ function renderStats2(){
     const maxDec = Math.max(...last.map(d => decCount[d] || 0), 1);
     const topDec = last.reduce((m,d) => (decCount[d]||0) > (decCount[m]||0) ? d : m, last[0]);
     const decLbl = d => d >= 2000 ? `${String(d).slice(2)}s` : `${String(d).slice(2)}s`;
-    gustosHtml += `<div class="st-sub-lbl">Tu década favorita: los ${decLbl(topDec)} (${decCount[topDec]} series)</div>
-      <div class="st-dec">${last.map(d => `<div class="${d === topDec ? 'top' : ''}" style="height:${Math.max(6, (decCount[d]||0)/maxDec*100)}%" title="${d}s: ${decCount[d]||0}"></div>`).join('')}</div>
-      <div class="st-dec-lbl">${last.map(d => `<span style="${d === topDec ? 'color:var(--teal);font-weight:600' : ''}">${decLbl(d)}</span>`).join('')}</div>`;
+    gustosHtml += `<div class="st-sub-h">Tu década favorita: los ${decLbl(topDec)} (${decCount[topDec]} series)</div>
+      <div class="st-dec">${last.map(d => `<div class="c ${d === topDec ? 'top' : ''}" title="${d}s: ${decCount[d]||0}"><i style="height:${Math.max(4, (decCount[d]||0)/maxDec*56)}px"></i><span>${decLbl(d)}</span></div>`).join('')}</div>`;
   }
   if(seriesList.some(s => s.shared) && totalMinutes > 0){
     const pct = Math.round(sharedMin / totalMinutes * 100);
-    gustosHtml += `<div class="st-sub-lbl" style="margin-top:16px;">Tiempo que ves con tu pareja</div>
+    gustosHtml += `<div class="st-sub-h" style="margin-top:16px;">Tiempo que ves con tu pareja</div>
       <div class="st-state-bar"><div style="width:${pct}%;background:#B23A7A"></div></div>
       <div style="display:flex;justify-content:space-between;font-size:11px;margin-top:6px;"><span style="color:#B23A7A;">Compartidas ${pct}% · ${fmt(Math.round(sharedMin/60))} h</span><span style="color:var(--muted);">Solo tuyas ${100-pct}%</span></div>`;
   }
   if(gustosHtml){ gustosSec.style.display = ''; document.getElementById('stGustos').innerHTML = gustosHtml; }
   else gustosSec.style.display = 'none';
 
-  // ---- géneros (lista con horas) ----
-  const genres = Object.entries(genreMin).filter(([,m]) => m > 0).sort((a,b) => b[1]-a[1]).slice(0,5);
+  // ---- géneros (barras con horas) ----
+  const GENRE_ES = {'Action & Adventure':'Acción y aventura','Sci-Fi & Fantasy':'Ciencia ficción y fantasía','War & Politics':'Guerra y política','Kids':'Infantil','News':'Noticias','Soap':'Telenovela','Talk':'Talk show','Comedy':'Comedia','Crime':'Crimen','Mystery':'Misterio','Animation':'Animación','Documentary':'Documental','Family':'Familia'};
+  const genreAgg = {};
+  Object.entries(genreMin).forEach(([g, m]) => { const n = GENRE_ES[g] || g; genreAgg[n] = (genreAgg[n] || 0) + m; });
+  const genres = Object.entries(genreAgg).filter(([,m]) => m > 0).sort((a,b) => b[1]-a[1]).slice(0,5);
+  const barRows = (rows, valTxt) => { const mx = Math.max(...rows.map(r => r[1]), 1); return rows.map(([name, v]) => `<div class="st-bar-row"><div class="top"><span>${escapeHtml(name)}</span><span>${valTxt(v)}</span></div><div class="bar"><i style="width:${Math.max(4, v/mx*100)}%"></i></div></div>`).join(''); };
   document.getElementById('genreBars').innerHTML = genres.length
-    ? genres.map(([name, m], i) => `<div class="st-rank-row"><span class="n">${i+1}</span><span class="t">${escapeHtml(name)}</span><span class="v">${fmt(Math.round(m/60))} h</span></div>`).join('')
+    ? barRows(genres, m => `${fmt(Math.round(m/60))} h`)
     : `<p class="sub">Agrega series desde TMDB para ver sus géneros acá.</p>`;
 
   // ---- plataformas (a partir de lo que ya se cacheó al abrir cada ficha) ----
@@ -3709,27 +3792,38 @@ function renderStats2(){
   });
   const platforms = Object.entries(platformCount).sort((a,b) => b[1]-a[1]).slice(0,5);
   document.getElementById('platformBars').innerHTML = platforms.length
-    ? platforms.map(([name, count], i) => `<div class="st-rank-row"><span class="n">${i+1}</span><span class="t">${escapeHtml(name)}</span><span class="v">${count} serie${count === 1 ? '' : 's'}</span></div>`).join('')
+    ? barRows(platforms, c => `${c} serie${c === 1 ? '' : 's'}`)
     : `<p class="sub">Abre algunas fichas de series (sección "Dónde verla") para que aparezcan acá.</p>`;
 
-  // ---- récords ----
-  document.getElementById('recordsBlock').innerHTML = `
-    <div class="record-row"><span class="rec-label">Serie más larga completada</span><span class="rec-val">${longest ? `${escapeHtml(longest.title)} (${longest.episodes} eps.)` : '—'}</span></div>
-    <div class="record-row"><span class="rec-label">Racha actual</span><span class="rec-val">${streak} día${streak === 1 ? '' : 's'}</span></div>`;
-
-  // ---- reparto favorito ----
-  const castCount = {};
-  seriesList.forEach(s => {
-    if(!s.tmdbId) return;
-    const cached = castCache[s.tmdbId];
-    if(!cached) return;
-    cached.forEach(name => { castCount[name] = (castCount[name] || 0) + 1; });
+  // ---- reparto favorito (con foto) ----
+  const castAgg = {};
+  seriesList.forEach(sr => {
+    if(!sr.tmdbId) return;
+    (castFull[sr.tmdbId] || []).forEach(c => {
+      const k = c.id || c.name;
+      if(!castAgg[k]) castAgg[k] = { name: c.name, p: c.p, titles: [] };
+      if(!castAgg[k].p && c.p) castAgg[k].p = c.p;
+      castAgg[k].titles.push(sr.title);
+    });
   });
-  const castTop = Object.entries(castCount).filter(([,c]) => c > 1).sort((a,b) => b[1]-a[1]).slice(0,5);
-  document.getElementById('castBars').innerHTML = castTop.length
-    ? castTop.map(([name, count], i) => `<div class="st-rank-row"><span class="n">${i+1}</span><span class="t">${escapeHtml(name)}</span><span class="v">${count} series</span></div>`).join('')
-    : `<p class="sub">Todavía no encontré actores repetidos entre tus series. Se completa solo a medida que abres fichas.</p>`;
+  const castAll = Object.values(castAgg).filter(a => a.titles.length > 1).sort((a,b) => b.titles.length - a.titles.length || a.name.localeCompare(b.name));
+  const castEl = document.getElementById('castBars');
+  const initials = n => n.split(/\s+/).filter(Boolean).slice(0,2).map(w => w[0]).join('').toUpperCase();
+  const castRow = a => `<div class="st-cast-row">
+      <div class="st-cast-av">${escapeHtml(initials(a.name))}${a.p ? `<img src="https://image.tmdb.org/t/p/w185${a.p}" alt="" loading="lazy" onerror="this.remove()">` : ''}</div>
+      <div class="st-cast-tx"><b>${escapeHtml(a.name)}</b><span>${escapeHtml(a.titles.slice(0,3).join(' · '))}${a.titles.length > 3 ? ` · +${a.titles.length - 3}` : ''}</span></div>
+      <span class="st-cast-n">${a.titles.length} series</span>
+    </div>`;
+  if(castAll.length){
+    castEl.innerHTML = castAll.slice(0, statsCastOpen ? 10 : 5).map(castRow).join('') +
+      (castAll.length > 5 ? `<button class="st-more" type="button" onclick="statsCastOpen=!statsCastOpen;renderStats2()">${statsCastOpen ? 'Ver menos' : `Ver los ${Math.min(10, castAll.length)} primeros`}</button>` : '');
+  } else {
+    const pending = castBackfillRunning;
+    castEl.innerHTML = `<p class="sub">${pending ? 'Buscando el reparto de tus series…' : 'Todavía no hay actores que se repitan entre tus series.'}</p>`;
+  }
+  backfillCastPhotos();
 }
+let statsCastOpen = false;
 
 // ---------------- PWA ----------------
 if('serviceWorker' in navigator){
