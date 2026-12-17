@@ -102,7 +102,7 @@
   .key-panel p{margin:0 0 10px;font-size:13px;color:var(--muted);line-height:1.5;}
   .key-row{display:flex;gap:8px;flex-wrap:wrap;}
   .key-row input{flex:1 1 220px;background:var(--card);border:1px solid var(--line);border-radius:8px;padding:10px 12px;color:var(--text);font-family:'JetBrains Mono',monospace;font-size:13px;outline:none;}
-  .key-row input:focus{border-color:var(--gold);}
+  .key-row input:focus{border-color:var(--teal);}
   .key-status{font-size:12px;margin-top:8px;font-family:'JetBrains Mono',monospace;}
   .key-status.ok{color:var(--teal);}
   .key-status.missing{color:var(--gold);}
@@ -153,7 +153,7 @@
     font-family:inherit;font-size:14px;
     outline:none;margin-bottom:10px;
   }
-  .login-card input:focus{border-color:var(--gold);}
+  .login-card input:focus{border-color:var(--teal);}
   .login-card .btn{width:100%;margin-bottom:8px;}
   .login-toggle{
     background:none;border:none;color:var(--teal);
@@ -319,7 +319,7 @@
     height:3px;background:var(--bg-soft);border-radius:2px;
     overflow:hidden;margin-top:6px;
   }
-  .continue-mini-fill{height:100%;background:var(--gold);border-radius:2px;}
+  .continue-mini-fill{height:100%;background:var(--teal);border-radius:2px;}
   .cat-section{margin-bottom:8px;}
   .category-tabs{
     display:flex;gap:8px;flex-wrap:wrap;margin-bottom:18px;
@@ -379,7 +379,7 @@
   .add-form{display:none;background:var(--bg-soft);border:1px solid var(--line);border-radius:14px;padding:16px;margin-bottom:20px;gap:10px;flex-wrap:wrap;}
   .add-form.open{display:flex;}
   .add-form input{width:100%;background:var(--card);border:1px solid var(--line);border-radius:8px;padding:10px 12px;color:var(--text);font-family:inherit;font-size:14px;outline:none;}
-  .add-form input:focus{border-color:var(--gold);}
+  .add-form input:focus{border-color:var(--teal);}
   .autocomplete-wrap{position:relative;flex:1 1 200px;}
 
   .suggestions{display:none;position:absolute;top:calc(100% + 6px);left:0;right:0;background:var(--card);border:1px solid var(--line);border-radius:8px;overflow:hidden;z-index:20;max-height:230px;overflow-y:auto;box-shadow:0 12px 24px -8px #00000066;}
@@ -391,7 +391,7 @@
     text-transform:uppercase;letter-spacing:.06em;color:var(--muted);
     background:var(--bg-soft);
   }
-  .sugg-item.local .sugg-title{color:var(--gold);}
+  .sugg-item.local .sugg-title{color:var(--teal);}
 
   /* ---- Vista previa de serie nueva (antes de agregar) ---- */
   .preview-overlay{position:fixed;inset:0;background:#00000066;z-index:210;display:none;align-items:flex-end;justify-content:center;}
@@ -497,7 +497,7 @@
     position:absolute;left:0;right:0;bottom:0;
     height:3px;background:#00000066;
   }
-  .grid-progress-fill{height:100%;background:var(--gold);}
+  .grid-progress-fill{height:100%;background:var(--teal);}
   .grid-badge{
     position:absolute;top:7px;right:7px;
     width:20px;height:20px;border-radius:50%;
@@ -623,6 +623,8 @@
 
   /* ---- Ficha de serie (rediseño dic 2026) ---- */
   .detail-hero{background:#3A1B5A;}
+  .detail-hero .progress-fill{background:var(--gold) !important;}
+  .detail-hero .progress-track{background:#ffffff33;}
   .detail-hero-inner{background:linear-gradient(to right,#3A1B5Af2,#3A1B5Ad0)!important;}
   .detail-actions-row{position:relative;display:flex;gap:6px;padding:0 18px 16px;background:linear-gradient(to right,#3A1B5Af2,#3A1B5Ad0);}
   .da-btn{flex:1;min-width:0;background:none;border:none;padding:0;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:5px;font-family:inherit;color:#d9c9e8;}
@@ -649,7 +651,7 @@
   .pv-tmdb-link{color:var(--muted);text-decoration:underline;margin-left:4px;}
   .preview-overview.clamp3{display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;}
   .seasons .season-tab{font-family:inherit;font-size:13px;font-weight:500;padding:7px 14px;border-radius:999px;}
-  .seasons .season-tab.active{background:var(--gold);color:var(--text);border-color:var(--gold);}
+  .seasons .season-tab.active{background:var(--teal);color:#FFFBF2;border-color:var(--teal);}
   .seasons .season-tab.add{padding:7px 13px;color:var(--muted);}
   .season-actions{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:10px;flex-wrap:nowrap;}
   .sa-count{font-size:12px;color:var(--muted);}
@@ -748,11 +750,11 @@
   .detail-action-pill:active{transform:scale(.96);filter:brightness(.9);}
 
   .progress-track{height:6px;background:var(--bg-soft);border-radius:4px;overflow:hidden;margin:10px 0 6px;}
-  .progress-fill{height:100%;background:linear-gradient(90deg,#8a4f9e,var(--gold));border-radius:4px;transition:width .25s;}
+  .progress-fill{height:100%;background:var(--teal);border-radius:4px;transition:width .25s;}
 
   .seasons{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px;}
   .season-tab{font-family:'JetBrains Mono',monospace;font-size:12px;padding:6px 10px;border-radius:7px;background:var(--bg-soft);color:var(--muted);border:1px solid var(--line);cursor:pointer;}
-  .season-tab.active{background:var(--gold-soft);color:var(--gold);border-color:var(--gold);}
+  .season-tab.active{background:var(--teal);color:#FFFBF2;border-color:var(--teal);}
   .season-tab.done{background:#CFE8CC;color:#1f3d26;border-color:#7FB685;}
   .season-tab.done.active{background:#7FB685;color:#12331c;border-color:#7FB685;}
   .season-tab.add{color:var(--teal);border-style:dashed;}
@@ -864,7 +866,7 @@
   .cal-title{font-size:14px;font-weight:600;}
   .cal-ep{font-size:12px;color:var(--muted);margin-top:2px;}
   .cal-note{font-size:11px;color:#9A6A12;margin-top:3px;}
-  .cal-date{font-size:12px;font-weight:600;background:var(--gold);color:#120A1F;border-radius:999px;padding:5px 11px;white-space:nowrap;display:flex;align-items:center;gap:4px;}
+  .cal-date{font-size:12px;font-weight:600;background:var(--bg-soft);border:1px solid var(--line);color:#120A1F;border-radius:999px;padding:5px 11px;white-space:nowrap;display:flex;align-items:center;gap:4px;}
   .cal-date svg{width:12px;height:12px;stroke:currentColor;fill:none;stroke-width:2;}
 
   /* ---- Discover tab ---- */
@@ -939,7 +941,7 @@
   .bar-row{display:flex;align-items:center;gap:10px;margin-bottom:10px;}
   .bar-label{width:110px;flex-shrink:0;font-size:12px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
   .bar-track{flex:1;height:10px;background:var(--bg-soft);border-radius:5px;overflow:hidden;}
-  .bar-fill{height:100%;background:linear-gradient(90deg,var(--teal),var(--gold));border-radius:5px;}
+  .bar-fill{height:100%;background:var(--teal);border-radius:5px;}
   .bar-val{width:32px;text-align:right;font-family:'JetBrains Mono',monospace;font-size:11px;color:var(--muted);flex-shrink:0;}
 
   /* ---- Stats tab (rediseño: cabecera oscura + secciones livianas) ---- */
@@ -980,7 +982,7 @@
   .st-cast-tx{flex:1;min-width:0;}
   .st-cast-tx b{display:block;font-size:14px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
   .st-cast-tx span{display:block;font-size:12px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
-  .st-cast-n{background:var(--gold);color:#120A1F;border-radius:99px;padding:5px 11px;font-size:12.5px;font-weight:600;white-space:nowrap;}
+  .st-cast-n{background:var(--bg-soft);border:1px solid var(--line);color:#120A1F;border-radius:99px;padding:5px 11px;font-size:12.5px;font-weight:600;white-space:nowrap;}
   .st-more{background:none;border:none;color:#9A6A12;font:inherit;font-size:12.5px;font-weight:600;padding:6px 0 0;cursor:pointer;}
   .st-grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px 12px;}
   .st-kpi .k-lbl{font-size:11px;color:var(--muted);}
@@ -1000,7 +1002,7 @@
   .st-almost .tx{flex:1;min-width:0;font-size:12px;}
   .st-almost .tx b{display:block;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
   .st-almost .tx span{color:var(--muted);}
-  .st-almost .pct{background:var(--gold);border-radius:99px;padding:3px 9px;font-size:11px;font-weight:600;color:#120A1F;}
+  .st-almost .pct{background:var(--bg-soft);border:1px solid var(--line);border-radius:99px;padding:3px 9px;font-size:11px;font-weight:600;color:#120A1F;}
   .st-dec{display:flex;align-items:flex-end;gap:8px;height:84px;}
   .st-dec .c{flex:1;max-width:64px;height:100%;display:flex;flex-direction:column;justify-content:flex-end;align-items:stretch;gap:4px;}
   .st-dec .c i{display:block;background:var(--line);border-radius:4px;min-height:3px;}
@@ -1016,8 +1018,8 @@
 
   .activity-chart{display:flex;align-items:flex-end;gap:4px;height:90px;}
   .activity-bar-wrap{flex:1;display:flex;flex-direction:column;align-items:center;height:100%;justify-content:flex-end;gap:4px;}
-  .activity-bar{width:100%;max-width:18px;background:var(--gold);border-radius:4px;min-height:2px;}
-  .activity-bar.today{background:var(--teal);}
+  .activity-bar{width:100%;max-width:18px;background:#8a6fa8;border-radius:4px;min-height:2px;}
+  .activity-bar.today{background:var(--gold);}
   .activity-day-lbl{font-family:'JetBrains Mono',monospace;font-size:9px;color:var(--muted);}
 
   .record-row{display:flex;justify-content:space-between;align-items:center;padding:8px 0;border-bottom:1px solid var(--line);font-size:13px;}
@@ -2315,7 +2317,7 @@ function renderDetail(seriesId){
             <span class="detail-status-pill st-${status}"><span class="dot"></span>${statusText}</span>
             ${s.shared ? `<span class="detail-shared-pill"><svg class="inline-icon" viewBox="0 0 24 24" style="stroke:#fff;"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><line x1="8.59" y1="13.51" x2="15.42" y2="17.49"/><line x1="15.41" y1="6.51" x2="8.59" y2="10.49"/></svg>Compartida</span>` : ''}
           </div>
-          ${total ? `<div class="progress-track"><div class="progress-fill" style="width:${pct}%;background:${status === 'completada' ? 'var(--progress-green)' : status === 'abandonada' ? 'var(--muted)' : 'var(--gold)'}"></div></div>
+          ${total ? `<div class="progress-track"><div class="progress-fill" style="width:${pct}%;background:${status === 'completada' ? 'var(--progress-green)' : status === 'abandonada' ? 'var(--muted)' : 'var(--teal)'}"></div></div>
           <p class="detail-progress-line"><strong>${pct}%</strong> visto${(() => { const pc = pendingCounts(s); return (pc.pending > 0 ? ` · faltan <strong>${pc.pending}</strong> episodio${pc.pending === 1 ? '' : 's'}` : (pc.hidden > 0 ? ' · estás al día' : '')) + (pc.hidden > 0 ? ` · ${pc.hidden} aún no disponible${pc.hidden === 1 ? '' : 's'} en Chile` : ''); })()}</p>` : ''}
         </div>
       </div>
