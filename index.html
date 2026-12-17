@@ -785,7 +785,7 @@
   .cal-week-day{cursor:default;}
   .cal-week-day.has-activity{cursor:pointer;}
   .cal-week-daylabel{font-size:10.5px;color:var(--muted);text-align:center;margin-bottom:5px;white-space:nowrap;}
-  .cal-week-daylabel.today{color:var(--gold);font-weight:700;}
+  .cal-week-daylabel.today{color:var(--teal);font-weight:700;}
   .cal-week-poster, .cal-week-empty{
     width:100%;aspect-ratio:2/3;border-radius:8px;background:var(--bg-soft);position:relative;overflow:hidden;
   }
@@ -801,9 +801,9 @@
   }
   .cal-week-count{
     position:absolute;bottom:3px;right:3px;
-    background:var(--gold);color:var(--text);
-    font-family:'JetBrains Mono',monospace;font-size:9px;font-weight:700;
-    border-radius:8px;padding:1px 4px;
+    background:var(--teal);color:#FFFBF2;
+    font-size:10px;font-weight:700;
+    border-radius:8px;padding:1px 6px;
   }
   .cal-week-multi{
     width:100%;aspect-ratio:2/3;border-radius:7px;overflow:hidden;
@@ -811,9 +811,8 @@
   }
   .cal-week-mini{background:var(--bg-soft);overflow:hidden;}
   .cal-week-mini img{width:100%;height:100%;object-fit:cover;display:block;}
-  .cal-week-day.selected .cal-week-poster,
-  .cal-week-day.selected .cal-week-multi{outline:2.5px solid var(--gold);outline-offset:2px;}
-  .cal-week-detail{background:var(--card);border:1.5px solid var(--gold);border-radius:14px;padding:14px 16px;}
+  .cal-week-day.selected .cal-week-poster{outline:2.5px solid var(--teal);outline-offset:2px;}
+  .cal-week-detail{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px 16px;}
   .cal-detail-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;flex-wrap:wrap;gap:8px;}
   .cal-detail-heading{font-family:'Bricolage Grotesque',serif;font-size:15px;font-weight:700;color:var(--text);}
   .cal-detail-count{background:var(--bg-soft);color:var(--text);font-size:12px;font-weight:600;padding:4px 10px;border-radius:999px;}
@@ -3130,32 +3129,21 @@ function renderWatchHistory(){
         bySeries.get(e.seriesId).count++;
         weekSeriesIds.add(e.seriesId);
       });
-      const uniqueShows = [...bySeries.entries()];
-      const dotColor = seriesColorFor(uniqueShows[0][0]);
-      if(uniqueShows.length === 1){
-        const [, show] = uniqueShows[0];
-        cellInner = `<div class="cal-week-poster">
-          ${show.poster ? `<img src="${show.poster}" alt="">` : ''}
-          <span class="cal-week-dot" style="background:${dotColor}"></span>
-          ${show.count > 1 ? `<span class="cal-week-count">${show.count}</span>` : ''}
-        </div>`;
-      } else {
-        cellInner = `<div class="cal-week-multi">` + uniqueShows.slice(0, 4).map(([, sh]) =>
-          `<div class="cal-week-mini">${sh.poster ? `<img src="${sh.poster}" alt="">` : ''}</div>`
-        ).join('') + `</div>`;
-      }
+      // un póster por día: la serie con más episodios ese día; las demás se cuentan en la pastilla
+      const uniqueShows = [...bySeries.entries()].sort((x, y) => y[1].count - x[1].count);
+      const [, show] = uniqueShows[0];
+      const others = dayEntries.length - show.count;
+      const extra = uniqueShows.length > 1 ? others : (show.count > 1 ? show.count : 0);
+      cellInner = `<div class="cal-week-poster">
+        ${show.poster ? `<img src="${show.poster}" alt="">` : ''}
+        ${extra > 0 ? `<span class="cal-week-count">${uniqueShows.length > 1 ? '+' : ''}${extra}</span>` : ''}
+      </div>`;
     }
 
     return `<div class="cal-week-day ${calSelectedDay === key ? 'selected' : ''} ${dayEntries.length ? 'has-activity' : ''}" ${dayEntries.length ? `onclick="selectCalDay('${key}')"` : ''}>
       <div class="cal-week-daylabel ${isToday ? 'today' : ''}">${dayLabelShort} ${d.getDate()}</div>
       ${cellInner}
     </div>`;
-  }).join('');
-
-  const legendHtml = [...weekSeriesIds].map(id => {
-    const s = seriesList.find(x => x.id === id);
-    if(!s) return '';
-    return `<span class="cal-legend-item"><span class="cal-legend-dot" style="background:${seriesColorFor(id)}"></span>${escapeHtml(s.title)}</span>`;
   }).join('');
 
   let html = `
@@ -3165,7 +3153,6 @@ function renderWatchHistory(){
       <button class="cal-week-arrow" onclick="shiftCalWeek(1)" title="Semana siguiente" ${isCurrentWeek ? 'disabled' : ''}><svg viewBox="0 0 24 24"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg></button>
     </div>
     <div class="cal-week-grid">${gridHtml}</div>
-    ${legendHtml ? `<div class="cal-legend">${legendHtml}</div>` : ''}
   `;
 
   if(calSelectedDay && entriesByDay.get(calSelectedDay)){
