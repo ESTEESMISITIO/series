@@ -197,11 +197,11 @@
   }
   .continue-hero-poster{width:70px;height:70px;border-radius:12px;object-fit:cover;flex-shrink:0;background:var(--bg-soft);}
   .continue-hero-body{flex:1;min-width:0;}
-  .continue-hero-label{font-family:'JetBrains Mono',monospace;font-size:10px;text-transform:uppercase;letter-spacing:.06em;color:#6b5210;margin:0 0 4px;}
+  .continue-hero-label{font-size:12.5px;color:#5a3d06;margin:0 0 2px;}
   .continue-hero-title{font-family:'Bricolage Grotesque',serif;font-size:19px;font-weight:700;color:var(--text);margin:0;}
   .continue-hero-ep{font-size:12.5px;color:#5c4712;margin:3px 0 8px;}
-  .continue-hero-track{height:6px;background:#ffffff55;border-radius:4px;overflow:hidden;margin-bottom:8px;}
-  .continue-hero-fill{height:100%;background:var(--text);border-radius:4px;}
+  .continue-hero-track{height:6px;background:rgba(18,10,31,.16);border-radius:4px;overflow:hidden;margin-bottom:8px;}
+  .continue-hero-fill{height:100%;background:var(--teal);border-radius:4px;}
   .continue-hero-foot{display:flex;justify-content:space-between;align-items:baseline;font-family:inherit;font-size:12.5px;color:#5c4712;}
   .continue-hero-foot strong{color:var(--text);font-family:'Bricolage Grotesque',serif;font-size:14px;font-weight:700;}
   .continue-hero-play{
@@ -660,6 +660,36 @@
   .ep-date{font-family:inherit!important;font-size:11.5px!important;}
   .ep-loading{font-family:inherit!important;font-size:13px!important;}
 
+
+  /* ---- Inicio (rediseño dic 2026) ---- */
+  header .sub{font-size:14px;margin:3px 0 0;}
+  .dash-section-note{font-family:'Inter',sans-serif;font-size:12.5px;font-weight:400;color:var(--muted);}
+  #totalTitle{margin-top:26px;}
+  .dash-cards-row{margin-bottom:0;}
+  .dash-card{border-radius:var(--r-lg);}
+  .dash-card-label{font-family:'Inter',sans-serif!important;font-size:12.5px!important;text-transform:none!important;letter-spacing:0!important;margin-bottom:6px!important;}
+  .dash-card-big{font-size:32px;color:#9A6A12;}
+  .dash-card-sub{font-size:12.5px;}
+  .dash-card-total-time{font-size:13px;font-weight:600;margin-top:8px;line-height:1.3;}
+  .dash-card-progress-track{margin:8px 0 0;height:5px;}
+  .seg-card{flex:0 0 236px;display:flex;gap:10px;align-items:center;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:10px;cursor:pointer;}
+  .seg-poster{width:54px;height:81px;border-radius:8px;object-fit:cover;background:var(--bg-soft);flex-shrink:0;}
+  .seg-body{min-width:0;flex:1;}
+  .seg-title{font-family:'Bricolage Grotesque',serif;font-size:15px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+  .seg-ep{font-size:12.5px;color:#9A6A12;margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+  .seg-track{height:4px;background:var(--bg-soft);border-radius:2px;margin-top:10px;}
+  .seg-fill{height:100%;background:var(--teal);border-radius:2px;}
+  #proximosTitle{margin-top:24px;}
+  .dash-card-dark .dash-next-poster{width:56px;height:84px;}
+  .dash-next-info{flex:1;min-width:0;}
+  .dash-next-kicker{font-size:12px;color:#d9c9e8;}
+  .dash-next-title{font-family:'Bricolage Grotesque',serif;font-size:16px;font-weight:700;color:#fff;margin-top:2px;}
+  .dash-next-text{opacity:.85;margin:2px 0 0!important;font-size:12.5px!important;color:#d9c9e8!important;}
+  .dash-next-note{margin:4px 0 0!important;}
+  .dash-next-count{text-align:right;flex-shrink:0;}
+  .dash-next-count .t-num{font-family:'Bricolage Grotesque',serif;font-size:32px;font-weight:700;line-height:1;color:var(--gold);}
+  .dash-next-count .t-lbl{font-size:12px;color:#d9c9e8;margin-top:2px;}
+
   .ticket{position:relative;background:var(--card);border-radius:14px;margin-bottom:18px;padding:20px 20px 18px 30px;border:1px solid var(--line);overflow:hidden;}
   .ticket::before{content:"";position:absolute;left:0;top:0;bottom:0;width:14px;background-image: radial-gradient(circle at 0 12px, var(--bg) 6px, transparent 6.5px);background-repeat:repeat-y;background-size:14px 24px;background-position:-4px 0;}
   .ticket-head{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;margin-bottom:10px;}
@@ -1034,9 +1064,8 @@
 <div class="wrap">
   <header>
     <div>
-      <p class="eyebrow">// registro personal</p>
       <h1 id="pageTitle">Series Tracker</h1>
-      <p class="sub" id="pageSub">Busca series reales, marca episodios y no pierdas nunca en cuál vas.</p>
+      <p class="sub" id="pageSub"></p>
     </div>
     <div style="display:flex;align-items:center;gap:8px;flex-shrink:0;">
       <div id="headerStreakBadge"></div>
@@ -1206,27 +1235,28 @@ create policy "update own" on public.bitacora for update using (auth.uid() = use
 
   <!-- ===== TAB: INICIO ===== -->
   <section class="tab-section active" id="tab-home">
-    <p class="dash-greeting" id="dashGreeting"></p>
+    <div id="continueHeroContainer"></div>
 
+    <div class="dash-section-title" id="totalTitle">
+      <span>Tu bitácora en total</span>
+      <span class="dash-section-note">Todas tus series</span>
+    </div>
     <div class="dash-cards-row">
       <div class="dash-card" id="cardResumen"></div>
       <div class="dash-card" id="cardAvance"></div>
     </div>
 
-    <div id="continueHeroContainer"></div>
-
-    <div class="dash-section-title">
+    <div class="dash-section-title" id="seguirTitle">
       <span>Seguir viendo</span>
       <button onclick="switchTab('series')">ver todas →</button>
     </div>
     <div id="continueContainer"></div>
 
-    <div class="dash-card dash-card-dark" id="cardProximo" style="margin-bottom:22px;"></div>
-
-    <div class="dash-section-title">
+    <div class="dash-section-title" id="proximosTitle">
       <span>Próximos estrenos</span>
       <button onclick="switchTab('calendar')">ver calendario →</button>
     </div>
+    <div class="dash-card dash-card-dark" id="cardProximo" style="margin-bottom:8px;"></div>
     <div id="dashUpcoming"></div>
   </section>
 
@@ -1356,8 +1386,7 @@ create policy "update own" on public.bitacora for update using (auth.uid() = use
   </section>
 
   <footer>
-    tus series se guardan en tu cuenta y se sincronizan automáticamente en la nube<br>
-    <span style="opacity:.75;">Este producto usa la <a href="https://www.themoviedb.org/" target="_blank" rel="noopener" style="color:inherit;text-decoration:underline;">API de TMDB</a> pero no está respaldado ni certificado por TMDB.</span>
+    Tus series se guardan en tu cuenta · Datos de <a href="https://www.themoviedb.org/" target="_blank" rel="noopener" style="color:inherit;text-decoration:underline;">TMDB</a>
   </footer>
 </div>
 
@@ -1499,7 +1528,7 @@ function switchTab(name){
   document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
   document.getElementById('tab-' + name).classList.add('active');
   document.querySelector(`.nav-btn[data-tab="${name}"]`).classList.add('active');
-  document.getElementById('pageSub').textContent = PAGE_SUBS[name];
+  if(name !== 'home') document.getElementById('pageSub').textContent = PAGE_SUBS[name];
   document.getElementById('pageTitle').textContent = PAGE_TITLES[name] || 'Series Tracker';
   document.body.dataset.tab = name;
   window.scrollTo({ top: 0, behavior: 'instant' });
@@ -4417,7 +4446,7 @@ function renderHeaderStreakBadge(){
 function renderDashboard(){
   const hour = new Date().getHours();
   const saludo = hour < 6 ? 'Buenas noches' : hour < 13 ? 'Buenos días' : hour < 20 ? 'Buenas tardes' : 'Buenas noches';
-  document.getElementById('dashGreeting').textContent = myName ? `${saludo}, ${myName}` : saludo;
+  document.getElementById('pageSub').textContent = myName ? `${saludo}, ${myName}` : saludo;
   renderHeaderStreakBadge();
 
   // stats resumidas
@@ -4440,20 +4469,12 @@ function renderDashboard(){
     .slice(0, 8);
 
   // ---- Tarjeta 1: Resumen total ----
+  const timeTxt = [wt.months ? `${wt.months} ${wt.months === 1 ? 'mes' : 'meses'}` : '', wt.days ? `${wt.days} ${wt.days === 1 ? 'día' : 'días'}` : '', `${wt.hours} h`].filter(Boolean).join(' · ');
   document.getElementById('cardResumen').innerHTML = `
-    <div class="dash-card-label">
-      <span>Resumen total</span>
-      <svg viewBox="0 0 24 24"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
-    </div>
+    <div class="dash-card-label"><span>Has visto</span></div>
     <div class="dash-card-big">${fmt(watchedEpisodes)}</div>
-    <div class="dash-card-sub" style="margin-top:-2px;margin-bottom:6px;">episodios vistos</div>
-    <div class="dash-card-sub" style="margin-bottom:4px;">Tiempo total:</div>
-    <div class="dash-card-time-cols">
-      <div class="time-col"><span class="t-num">${wt.months}</span><span class="t-lbl">meses</span></div>
-      <div class="time-col"><span class="t-num">${wt.days}</span><span class="t-lbl">días</span></div>
-      <div class="time-col"><span class="t-num">${wt.hours}</span><span class="t-lbl">horas</span></div>
-      <div class="time-col"><span class="t-num">${wt.minutes}</span><span class="t-lbl">min</span></div>
-    </div>
+    <div class="dash-card-sub" style="margin-top:3px;">episodios</div>
+    <div class="dash-card-total-time">${timeTxt}</div>
   `;
 
   // ---- Tarjeta "Continuar" (destacada, la de actividad más reciente) ----
@@ -4487,26 +4508,38 @@ function renderDashboard(){
     heroContainer.innerHTML = '';
   }
 
-  // ---- Tarjeta 2: Avance actual ----
+  // ---- Tarjeta 2: Estás viendo ----
   document.getElementById('cardAvance').innerHTML = `
-    <div class="dash-card-label">
-      <span>Avance actual</span>
-      <svg viewBox="0 0 24 24"><path d="M21.21 15.89A10 10 0 1 1 8 2.83"/><path d="M22 12A10 10 0 0 0 12 2v10z"/></svg>
-    </div>
+    <div class="dash-card-label"><span>Estás viendo</span></div>
     <div class="dash-card-big" style="color:var(--teal);">${fmt(watching)}</div>
-    <div class="dash-card-sub" style="margin-top:-2px;">viendo ahora</div>
+    <div class="dash-card-sub" style="margin-top:3px;">${watching === 1 ? 'serie' : 'series'}</div>
     <div class="dash-card-progress-track"><div class="dash-card-progress-fill" style="width:${avgProgress}%"></div></div>
-    <div class="dash-card-foot-row">
-      <span><strong>${fmt(completed)}</strong> completadas</span>
-      <span><strong>${avgProgress}%</strong> avance prom.</span>
-    </div>
+    <div class="dash-card-total-time"><span style="display:block;">${fmt(completed)} completada${completed === 1 ? '' : 's'}</span><span style="display:block;">${avgProgress}% de avance prom.</span></div>
   `;
 
   const contCont = document.getElementById('continueContainer');
-  if(enCurso.length === 0){
-    contCont.innerHTML = `<div class="empty"><strong>No estás viendo nada ahora</strong>Marca algún episodio para que aparezca acá.</div>`;
+  const restoEnCurso = enCurso.slice(1);
+  const seguirTitle = document.getElementById('seguirTitle');
+  if(restoEnCurso.length === 0){
+    contCont.innerHTML = '';
+    if(seguirTitle) seguirTitle.style.display = 'none';
   } else {
-    contCont.innerHTML = `<div class="continue-row">` + enCurso.map(s => renderPosterCard(s)).join('') + `</div>`;
+    if(seguirTitle) seguirTitle.style.display = '';
+    contCont.innerHTML = `<div class="continue-row">` + restoEnCurso.map(s => {
+      const { watched, total } = computeProgress(s);
+      const pct = total ? Math.round((watched / total) * 100) : 0;
+      const nx = findNext(s);
+      const pend = pendingCounts(s).pending;
+      const poster = s.poster ? `<img class="seg-poster" src="${s.poster}" alt="">` : `<div class="seg-poster"></div>`;
+      return `<div class="seg-card" onclick="goToSeries('${s.id}')">
+        ${poster}
+        <div class="seg-body">
+          <div class="seg-title">${escapeHtml(s.title)}</div>
+          <div class="seg-ep">${nx ? `T${nx.season} · Ep ${nx.episode}` : ''}${pend > 0 ? ` · faltan ${pend}` : ''}</div>
+          <div class="seg-track"><div class="seg-fill" style="width:${pct}%"></div></div>
+        </div>
+      </div>`;
+    }).join('') + `</div>`;
   }
 
   // ---- Tarjeta 3: Tu próximo estreno ----
@@ -4515,58 +4548,51 @@ function renderDashboard(){
     .filter(s => !s.abandoned && s.nextEpisode && s.nextEpisode.air_date && new Date(s.nextEpisode.air_date + 'T00:00:00') >= today)
     .sort((a,b) => new Date(a.nextEpisode.air_date) - new Date(b.nextEpisode.air_date));
   const cardProximo = document.getElementById('cardProximo');
+  const upBox = document.getElementById('dashUpcoming');
   if(upcoming.length === 0){
-    cardProximo.innerHTML = `
-      <div class="dash-card-label"><span>Tu próximo estreno</span>
-        <svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
-      </div>
-      <p class="dash-card-sub" style="margin-top:20px;">Nada programado por ahora.</p>
-    `;
-  } else {
+    cardProximo.style.display = 'none';
+    upBox.innerHTML = `<div class="empty"><strong>Nada programado</strong>Ninguna de tus series tiene un episodio próximo a estrenarse.</div>`;
+    return;
+  }
+  cardProximo.style.display = '';
+  {
     const s = upcoming[0];
     const ep = s.nextEpisode;
     const target = new Date(ep.air_date + 'T00:00:00');
-    const diffMs = target - new Date();
-    const diffDays = Math.max(0, Math.floor(diffMs / 86400000));
-    const diffHours = Math.max(0, Math.floor((diffMs % 86400000) / 3600000));
+    const diffDays = Math.max(0, Math.round((target - today) / 86400000));
     const poster = s.poster ? `<img class="dash-next-poster" src="${s.poster}" alt="">` : `<div class="dash-next-poster"></div>`;
     cardProximo.innerHTML = `
-      <div class="dash-card-label"><span>Tu próximo estreno</span>
-        <svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
-      </div>
       <div class="dash-next-row" style="cursor:pointer;" onclick="goToSeries('${s.id}')">
         ${poster}
-        <div>
-          <div class="dash-next-text">${escapeHtml(s.title)} · T${ep.season_number}E${ep.episode_number}</div>
+        <div class="dash-next-info">
+          <div class="dash-next-kicker">El más cercano</div>
+          <div class="dash-next-title">${escapeHtml(s.title)}</div>
+          <div class="dash-next-text">T${ep.season_number} · Ep ${ep.episode_number} · ${formatRelativeDate(ep.air_date)}</div>
           ${chileNote(s) ? `<div class="dash-next-note">${chileNote(s)}</div>` : ''}
-          <div class="dash-next-countdown">
-            <div><div class="t-num">${diffDays === 0 ? '¡Hoy!' : diffDays}</div>${diffDays === 0 ? '' : '<div class="t-lbl">días</div>'}</div>
-            ${diffDays > 0 ? `<div><div class="t-num">${diffHours}</div><div class="t-lbl">horas</div></div>` : ''}
-          </div>
+        </div>
+        <div class="dash-next-count">
+          <div class="t-num">${diffDays === 0 ? 'Hoy' : diffDays}</div>
+          ${diffDays === 0 ? '' : `<div class="t-lbl">${diffDays === 1 ? 'día' : 'días'}</div>`}
         </div>
       </div>
     `;
   }
 
-  // próximos estrenos: lista completa (los 5 más cercanos), separada de la tarjeta de arriba
-  const upBox = document.getElementById('dashUpcoming');
-  if(upcoming.length === 0){
-    upBox.innerHTML = `<div class="empty"><strong>Nada programado</strong>Ninguna de tus series tiene un episodio próximo a estrenarse.</div>`;
-  } else {
-    upBox.innerHTML = upcoming.slice(0, 5).map(s => {
-      const ep = s.nextEpisode;
-      const poster = s.poster ? `<img class="cal-poster" src="${s.poster}" alt="">` : `<div class="cal-poster"></div>`;
-      return `<div class="cal-item" style="cursor:pointer;" onclick="goToSeries('${s.id}')">
-        ${poster}
-        <div class="cal-info">
-          <div class="cal-title">${escapeHtml(s.title)}</div>
-          <div class="cal-ep">T${ep.season_number} · Ep ${ep.episode_number}${ep.name && !/^episodio\s*\d+$/i.test(ep.name.trim()) ? ' — ' + escapeHtml(ep.name) : ''}</div>
-          ${chileNote(s) ? `<div class="cal-note">${chileNote(s)}</div>` : ''}
-        </div>
-        <div class="cal-date">${formatRelativeDate(ep.air_date)}</div>
-      </div>`;
-    }).join('');
-  }
+  // los siguientes estrenos (el primero ya está en la tarjeta de arriba)
+  const resto = upcoming.slice(1, 5);
+  upBox.innerHTML = resto.map(s => {
+    const ep = s.nextEpisode;
+    const poster = s.poster ? `<img class="cal-poster" src="${s.poster}" alt="">` : `<div class="cal-poster"></div>`;
+    return `<div class="cal-item" style="cursor:pointer;" onclick="goToSeries('${s.id}')">
+      ${poster}
+      <div class="cal-info">
+        <div class="cal-title">${escapeHtml(s.title)}</div>
+        <div class="cal-ep">T${ep.season_number} · Ep ${ep.episode_number}${ep.name && !/^episodio\s*\d+$/i.test(ep.name.trim()) ? ' — ' + escapeHtml(ep.name) : ''}</div>
+        ${chileNote(s) ? `<div class="cal-note">${chileNote(s)}</div>` : ''}
+      </div>
+      <div class="cal-date">${formatRelativeDate(ep.air_date)}</div>
+    </div>`;
+  }).join('');
 }
 
 function goToSeries(seriesId){
